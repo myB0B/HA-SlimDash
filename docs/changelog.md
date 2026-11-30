@@ -380,3 +380,5 @@ indicator only), theme background image (cost on old devices).
 - 0.8.93: sensor card and tile trend graph like Home Assistant: one point per hour, rounded line (`smooth_path`,
   quadratic curves), `detail: 2` for the detailed curve (HA sensor card measured: about 25 points over 24 h).
   Graph rules written in DOCS.md.
+- 0.8.94: sensor card of fixed height: the curve is stuck to the bottom (`.big .chart.btm`, absolute) and 4 px lower
+  in height; with a theme border and the value font it was cut by 5 px (measured).

@@ -2045,10 +2045,11 @@ class Builder:
         graph = ""
         cols, rows = self.size(c, 6, 2)
         if c.get("type") == "sensor" and c.get("graph") == "line":
-            # the curve takes the bottom of the card, under the value (71 px)
-            gh = (rows * 56 + (rows - 1) * 8 - 71) if rows else None
+            # the curve takes the bottom of the card, under the value (75 px); in a card of fixed
+            # height it is stuck to the bottom (.btm), whatever the font and the border of the theme
+            gh = (rows * 56 + (rows - 1) * 8 - 75) if rows else None
             graph = self.chart([(eid, self.accent())], c.get("hours_to_show") or 24, gh,
-                               detail=c.get("detail") or 1)
+                               detail=c.get("detail") or 1, cls="chart btm" if rows else "chart")
         head = '%s<div class="tn">%s</div>' % (
             '<span class="hi">%s</span>' % self.ent_icon(eid, c.get("icon")),
             E(self.nm(eid, c.get("name"))))
