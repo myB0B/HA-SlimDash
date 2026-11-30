@@ -441,7 +441,7 @@ class Scene:
 
     def hist(self, eid, hours):
         hours = max(1, min(render.MAX_HOURS, int(hours or 24)))
-        return self.hub.hist.get("h:%s:%d" % (eid, hours)) or []
+        return render.resample(self.hub.hist.get("h:%s:%d" % (eid, hours)) or [], 96)
 
     # ---- card types ----
     @staticmethod

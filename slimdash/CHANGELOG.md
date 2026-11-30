@@ -3,7 +3,7 @@
 All notable changes to SlimDash. The format follows [Keep a Changelog](https://keepachangelog.com/).
 The detailed development log (measurements, decisions) is in `docs/changelog.md` of the repository.
 
-## 0.8.73 - 0.8.91
+## 0.8.73 - 0.8.93
 
 ### Added
 - `thermostat` card like Home Assistant: dial with the set point and the current temperature (drag the
@@ -14,6 +14,10 @@ The detailed development log (measurements, decisions) is in `docs/changelog.md`
 - Thermostat card option `show_current_as_primary`: swaps the set point and the current temperature.
 - History and statistics graphs show their scale (graduations, unit, times or dates), with a second scale on the
   right for a second unit; `min_y_axis` and `max_y_axis` are used.
+- Curves are more detailed: one point every 5 minutes over 24 hours on recent devices (every 15 minutes on old
+  ones), instead of the same number of points for any duration.
+- Sensor card and tile trend graph like Home Assistant: one point per hour and a rounded line (`detail: 2` for
+  more detail).
 - Cover features of the tile card: `cover-position` (position slider), `cover-position-favorite` (favourite
   positions buttons), in the colour of the tile; the stop button is hidden when the cover cannot stop.
 

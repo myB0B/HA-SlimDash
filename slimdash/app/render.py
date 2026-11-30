@@ -486,9 +486,27 @@ def select_views(config, refs):
     return chosen, sorted(sel)
 
 
-POINTS = {"t1": 48, "t2": 48, "t3": 96}
-HIST_POINTS = 96          # points computed by the server (subsampled afterwards)
 MAX_HOURS = 24 * 31       # limit of the graphs
+# Time covered by one point of a curve, in minutes: (up to N hours, type 3, types 1 and 2).
+CURVE_STEPS = ((24, 5, 15), (48, 15, 30), (168, 60, 120), (MAX_HOURS, 240, 480))
+
+
+def curve_points(hours, modern=True):
+    """Number of points of a curve over `hours` (at least 48)."""
+    hours = max(1, min(MAX_HOURS, int(hours or 24)))
+    step = next((m if modern else old) for limit, m, old in CURVE_STEPS if hours <= limit)
+    return max(48, int(round(hours * 60.0 / step)))
+
+
+def resample(vals, n):
+    """n regular averages of the values (None where nothing is known); unchanged if already short."""
+    if len(vals) <= n:
+        return vals
+    out = []
+    for j in range(n):
+        chunk = [v for v in vals[j * len(vals) // n:(j + 1) * len(vals) // n] if v is not None]
+        out.append(sum(chunk) / len(chunk) if chunk else None)
+    return out
 HEX = re.compile(r"^#[0-9a-fA-F]{3,8}$")
 SERIES_COLORS = ["#4269d0", "#f4bd4a", "#ff725c", "#6cc5b0"]
 # Default colour of a curve depending on what it measures (when the card gives none).
@@ -623,7 +641,17 @@ def axis_graph(series, h, hours, ymin, ymax, color, gid, fill):
             % (right, color, "".join(labels), svg, "".join(times)))
 
 
-def spark_svg(series, h, labels=None, fill=True, pre="", gid="g", fixed=None):
+def smooth_path(pts):
+    """Path through the points, rounded like the sensor card of Home Assistant (quadratic curves
+    through the middle of each segment)."""
+    d = ["M%.1f,%.1f" % pts[0]]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        d.append("Q%.1f,%.1f %.1f,%.1f" % (x0, y0, (x0 + x1) / 2.0, (y0 + y1) / 2.0))
+    d.append("L%.1f,%.1f" % pts[-1])
+    return " ".join(d)
+
+
+def spark_svg(series, h, labels=None, fill=True, pre="", gid="g", fixed=None, smooth=False):
     """SVG curve(s). Series of the same scale group (same unit) share one scale, like Home Assistant;
     the others have their own.
     Series = (values, colour[, thresholds, fill, group]); thresholds = [(value, (r, g, b))] sorted: the curve
@@ -685,6 +713,13 @@ def spark_svg(series, h, labels=None, fill=True, pre="", gid="g", fixed=None):
             if len(s) < 2:
                 continue
             p = " ".join("%.1f,%.1f" % xy for xy in s)
+            if smooth and len(s) > 1:
+                d = smooth_path(s)
+                if fill and (sfill if sfill is not None else len(series) == 1):
+                    parts.append('<path class="sf" d="%s L%.1f,%d L%.1f,%d Z" style="fill:%s"/>'
+                                 % (d, s[-1][0], h, s[0][0], h, color))
+                parts.append('<path d="%s" style="stroke:%s"/>' % (d, color))
+                continue
             if fill and (sfill if sfill is not None else len(series) == 1):
                 parts.append('<polygon points="%.1f,%d %s %.1f,%d" style="fill:%s"/>'
                              % (s[0][0], h, p, s[-1][0], h, color))
@@ -1073,12 +1108,15 @@ class Builder:
         self.need_hist[key] = (eid, hours)
         return key
 
-    def chart(self, entities, hours, height=None, bars=0, cls="chart", barmap=None, axis=None):
+    def chart(self, entities, hours, height=None, bars=0, cls="chart", barmap=None, axis=None, detail=None):
         """entities = [(entity_id, colour or None[, thresholds])] -> HTML of a graph (slot).
         bars = number of bars (histogram only); 0 = curve.
         barmap = {entity rank: number of bars}: bars behind the other curves."""
         barmap = barmap or {}
-        npts = POINTS[self.cls]
+        npts = curve_points(hours, self.cls == "t3")
+        smooth = detail is not None     # sensor card and tile trend, like HA: rounded curve, and
+        if smooth and str(detail) != "2":               # one point per hour unless "detail: 2"
+            npts = max(6, min(npts, int(hours or 24)))
         h = max(24, min(320, int(height or (80 if self.modern else 56))))
         light = self.cls == "t1"
         keys = []
@@ -1109,14 +1147,13 @@ class Builder:
                     if r:
                         pre += '<g style="fill:%s;opacity:.85">%s</g>' % (color, r)
                     continue
-                if vals and n < len(vals):
-                    step = len(vals) / float(n)
-                    vals = [vals[int(j * step)] for j in range(n)]
+                vals = resample(vals, n)       # the server computes the points of type 3
                 series.append((vals, color, stops, sfill, group))
             if axis is not None and any(sum(v is not None for v in s[0]) > 1 for s in series):
                 return (axis_graph(series, hh, max(1, min(MAX_HOURS, int(hours or 24))), axis[0], axis[1],
                                    sec, gid, not light), None)
-            return (spark_svg(series, hh, None, fill=not light and not barmap, pre=pre, gid=gid), None)
+            return (spark_svg(series, hh, None, fill=not light and not barmap, pre=pre, gid=gid,
+                              smooth=smooth), None)
         # Type 1: the curve is only redrawn every 30 min (the value itself is live).
         dep = "hist30:" if light else "hist:"
         sid = self.slot([dep + k[0] for k in keys], fn)
@@ -1859,10 +1896,11 @@ class Builder:
                 continue
             if f.get("type") == "trend-graph" and inline and not side:
                 side = self.chart([(eid, self.tile_color(c.get("color")) or self.accent())],
-                                  f.get("hours_to_show") or 24, 36, cls="chart fi")
+                                  f.get("hours_to_show") or 24, 36, cls="chart fi",
+                                  detail=f.get("detail") or 1)
             elif f.get("type") == "trend-graph":
                 extra += self.chart([(eid, self.tile_color(c.get("color")) or self.accent())],
-                                    f.get("hours_to_show") or 24, 42)
+                                    f.get("hours_to_show") or 24, 42, detail=f.get("detail") or 1)
                 nfeat += 1
             elif f.get("type") == "toggle" and domain_of(eid) in TOGGLE_FEATURE:
                 extra += self.toggle_switch(eid)
@@ -2009,7 +2047,8 @@ class Builder:
         if c.get("type") == "sensor" and c.get("graph") == "line":
             # the curve takes the bottom of the card, under the value (71 px)
             gh = (rows * 56 + (rows - 1) * 8 - 71) if rows else None
-            graph = self.chart([(eid, self.accent())], c.get("hours_to_show") or 24, gh)
+            graph = self.chart([(eid, self.accent())], c.get("hours_to_show") or 24, gh,
+                               detail=c.get("detail") or 1)
         head = '%s<div class="tn">%s</div>' % (
             '<span class="hi">%s</span>' % self.ent_icon(eid, c.get("icon")),
             E(self.nm(eid, c.get("name"))))

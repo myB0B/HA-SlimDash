@@ -374,3 +374,9 @@ indicator only), theme background image (cost on old devices).
   `min_y_axis` / `max_y_axis`. HTML labels (the SVG is stretched). Not on type 0; `line-stack` not reproduced.
 - 0.8.91: graph scale: round times (full hours, or dates at midnight beyond 36 h, `time_ticks`); history-graph and
   statistics-graph accept colour names (`purple`...) and not only #hex.
+- 0.8.92: curve detail by time step (`CURVE_STEPS`, `curve_points`): type 3 = 5 min (<= 24 h), 15 min (<= 48 h),
+  1 h (<= 7 d), 4 h beyond; types 1 and 2 = 15 min, 30 min, 2 h, 8 h; at least 48 points. Types 1/2 and the
+  type 0 image average the points (`resample`) instead of picking one out of n. Before: 96 / 48 points.
+- 0.8.93: sensor card and tile trend graph like Home Assistant: one point per hour, rounded line (`smooth_path`,
+  quadratic curves), `detail: 2` for the detailed curve (HA sensor card measured: about 25 points over 24 h).
+  Graph rules written in DOCS.md.

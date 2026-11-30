@@ -250,6 +250,39 @@ Advanced styling and scripted options are ignored, and the card is shown with it
 
 Any other card is shown as a readable list of its entities.
 
+### Graphs
+
+The aim is to stay close to Home Assistant while staying light on old devices; it is not a pixel for pixel copy.
+
+**Colours** (a colour set in the card, `#rrggbb` or a name such as `purple`, is always used)
+
+| Card | Curve colour |
+|---|---|
+| `sensor` with a graph | Accent colour of the theme. |
+| `tile` trend graph | Colour of the tile, else accent colour. |
+| `history-graph`, `statistics-graph` | Home Assistant palette in order: blue, yellow, red, turquoise. |
+| `custom:statistics-graph-chart-card` | Colour by type of measurement (temperature, humidity, pressure, energy, solar); two curves of the same type take the palette. `color_thresholds` are supported. |
+
+**Scales**: curves with the same unit share one scale; another unit has its own (`y_axis: independent` keeps a
+curve alone). `history-graph` and `statistics-graph` show the axis: graduations, unit, times (up to 36 hours) or
+dates, a second axis on the right for a second unit, and `min_y_axis` / `max_y_axis`. Home Assistant draws one
+graph per unit; SlimDash keeps a single graph. With three units or more, only the first two are labelled.
+
+**Detail**: a point is the average over a time step that depends on the duration shown (at least 48 points).
+
+| Duration | Recent devices (type 3) | Old devices (types 1 and 2) |
+|---|---|---|
+| up to 24 h | 5 min | 15 min |
+| up to 48 h | 15 min | 30 min |
+| up to 7 days | 1 h | 2 h |
+| longer (31 days at most) | 4 h | 8 h |
+
+The `sensor` card and the tile trend graph draw one point per hour with a rounded line, like Home Assistant;
+`detail: 2` gives them the detail of the table above.
+
+**Not supported**: stacked charts (`line-stack` shows the real values), the choice of period or statistic type of
+`statistics-graph`, and the axis on the type 0 image.
+
 **Not supported**: `map`, `iframe`, media players, calendars, energy dashboard cards, pop-ups,
 `custom:auto-entities`, sliders other than light sliders, card-mod styles (except background and
 height), and the background image of a view on types 1 and 2 (type 3 only).
