@@ -1011,8 +1011,17 @@ class Builder:
             c = tuple(max(0, min(255, int(x))) for x in rgb) + (1.0,)
         except (TypeError, ValueError):
             return ""
-        card = theme.parse((getattr(self.store, "palette", None) or {}).get("card") or "#1c1c1c")             or (28, 28, 28, 1.0)
-        return theme.hexc(c) + "|" + theme.hexc(theme.blend(c, card, 0.2))
+        p = self.pal()
+        card = theme.parse(p.get("card") or "#1c1c1c") or (28, 28, 28, 1.0)
+        col = theme.hexc(c)
+        if not p.get("dark", True):
+            # light theme: a white lamp would be invisible on the white card or badge:
+            # almost white -> theme "lamp on" colour, other light colours darkened
+            if max(c[:3]) - min(c[:3]) < 40:
+                col = (p.get("groups") or {}).get("light", ("#ffc107",))[0]
+            col = theme.readable(col, p["card"], 2.0)
+            c = theme.parse(col) or c
+        return col + "|" + theme.hexc(theme.blend(c, card, 0.2))
 
     def box_open(self, base, eid=None, action=None, tag="div", optimistic=False, style=""):
         """Opens a container whose class follows the state (on/off/na); for a lamp,
@@ -1230,9 +1239,20 @@ class Builder:
                 out.append(self.card(c))
         return "".join(out)
 
-    def badge(self, eid, name=None, icon=None, content=None, color=None, info=None):
-        ic = self.ent_icon(eid, icon)
-        if content is not None:
+    def entity_badge(self, b, eid, name=None):
+        """Badge of a view or of a heading, with its tap_action and show_state / show_icon.
+        Without tap_action, nothing happens (Home Assistant would open the entity details)."""
+        return self.badge(eid, name, b.get("icon"),
+                          action=self.resolve_action(b.get("tap_action"), eid, "none"),
+                          show_state=b.get("show_state") is not False,
+                          show_icon=b.get("show_icon") is not False)
+
+    def badge(self, eid, name=None, icon=None, content=None, color=None, info=None, action=None,
+              show_state=True, show_icon=True):
+        ic = self.ent_icon(eid, icon) if show_icon else ""
+        if not show_state:
+            txt = ""
+        elif content is not None:
             txt = self.tpl_slot(content)
         elif info in ("last-changed", "last-updated"):
             def fn(e=eid):
@@ -1244,8 +1264,10 @@ class Builder:
         nm = ('<span class="bn">%s</span> ' % E(name)) if name else ""
         mc = mc_class(color)
         if eid and not mc:
-            return self.box_open("badge " + self.dc(eid, icon), eid, None, tag="span") + ic + nm + txt + "</span>"
-        return '<span class="badge %s">%s%s%s</span>' % (mc, ic, nm, txt)
+            toggles = bool(action) and action.get("kind") == "toggle"      # the state changes at once
+            return (self.box_open("badge " + self.dc(eid, icon), eid, action, tag="span", optimistic=toggles)
+                    + ic + nm + txt + "</span>")
+        return '<span class="badge %s"%s>%s%s%s</span>' % (mc, self.action_attrs(action), ic, nm, txt)
 
     def badges(self, badges):
         out = ['<div class="badges">']
@@ -1256,8 +1278,7 @@ class Builder:
             if not eid:
                 continue
             show_name = b.get("show_name") is True     # HA: name hidden by default
-            out.append(self.badge(eid, self.nm(eid, b.get("name")) if show_name else None,
-                                  b.get("icon")))
+            out.append(self.entity_badge(b, eid, self.nm(eid, b.get("name")) if show_name else None))
         out.append("</div>")
         return "".join(out)
 
@@ -2171,7 +2192,7 @@ class Builder:
                 b = {"entity": b}
             eid = b.get("entity") if isinstance(b, dict) else None
             if eid:
-                out.append(" " + self.badge(eid, None, b.get("icon")))
+                out.append(" " + self.entity_badge(b, eid))
         out.append("</div>")
         return "".join(out)
 

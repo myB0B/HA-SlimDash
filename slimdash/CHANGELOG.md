@@ -3,7 +3,7 @@
 All notable changes to SlimDash. The format follows [Keep a Changelog](https://keepachangelog.com/).
 The detailed development log (measurements, decisions) is in `docs/changelog.md` of the repository.
 
-## 0.8.73 - 0.8.94
+## 0.8.73 - 0.8.96
 
 ### Added
 - `thermostat` card like Home Assistant: dial with the set point and the current temperature (drag the
@@ -23,6 +23,8 @@ The detailed development log (measurements, decisions) is in `docs/changelog.md`
 
 ### Fixed
 - History and statistics graphs: colour names set in the card (e.g. `purple`) are used.
+- Badges: `tap_action` (e.g. toggle) now works, and `show_state` / `show_icon` are used.
+- Light theme: the icon of a lamp lit in white no longer disappears (badges and tiles).
 - Sensor card: the bottom of the curve is no longer cut.
 - Graphs: curves of the same unit now share one scale.
 - Graphs: curve colours like Home Assistant (accent colour of the theme for the sensor card and tiles, palette for

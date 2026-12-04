@@ -1,4 +1,4 @@
-# HA-SlimDash 0.8.94
+# HA-SlimDash 0.8.96
 
 ![SlimDash](docs/banner.jpg)
 

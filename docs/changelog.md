@@ -382,3 +382,7 @@ indicator only), theme background image (cost on old devices).
   Graph rules written in DOCS.md.
 - 0.8.94: sensor card of fixed height: the curve is stuck to the bottom (`.big .chart.btm`, absolute) and 4 px lower
   in height; with a theme border and the value font it was cut by 5 px (measured).
+- 0.8.95: issue #10: badges of views and headings use `tap_action` (toggle, perform-action, navigate; nothing
+  without it) and `show_state` / `show_icon` (`entity_badge`). Mushroom chips still ignore their tap_action.
+- 0.8.96: light theme: icon of a lit lamp (`light_color`, badges and tiles): a nearly white lamp takes the theme
+  "lamp on" colour (was white on white), pale colours are darkened.

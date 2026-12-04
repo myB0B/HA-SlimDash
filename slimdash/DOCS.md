@@ -220,6 +220,7 @@ Each card is recognised by its `type` in the dashboard YAML.
 | `glance` | |
 | `markdown` | Templates; `text_only` shows the text without a card. |
 | `heading` | Title and badges. |
+| badges (view, heading) | `tap_action`, `show_name`, `show_state`, `show_icon`. Without `tap_action` a touch does nothing. |
 | `weather-forecast` | Current weather and forecast. |
 | `thermostat` | Dial (drag the handle), - / + buttons, mode menu (three dots). `features` `climate-hvac-modes` (`style: icons`) and `climate-fan-modes` show buttons at the bottom; `show_current_as_primary` swaps the set point and the current temperature. |
 | `light` | Brightness dial. |
