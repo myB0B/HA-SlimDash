@@ -8,6 +8,7 @@ body { color: var(--text); }
 .ic { display: block; width: 24px; height: 24px; }
 .hs { display: flex; width: auto; margin: 0 -4px 8px; border-spacing: 0; }
 .hs > .card, .hs > div { display: block; flex: 1 1 0; min-width: 0; margin: 0 4px; }
+.hs > .hs { display: flex; }      /* horizontal stack inside a horizontal stack */
 .hd .ic { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
 #tabs.bot { background: var(--card); border-top-color: var(--line); }
 #tabs.bot .tab.cur { border-top-color: var(--accent); }

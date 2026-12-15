@@ -1746,11 +1746,15 @@ class Builder:
         wv = (100.0 - gap * (n - 1)) / n
         w = "width:%.3f%%" % wv
         out = []
+        light_theme = not self.pal().get("dark", True)
         for i, (rgb, data) in enumerate(items):
-            out.append('<span class="lfb"%s style="%s;background:%s"></span>' % (
+            col = tuple(int(round(max(0, min(255, float(x))))) for x in rgb)
+            # light theme: like HA, a pale colour gets a thin outline (white on the white card)
+            ring = ";box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)" if light_theme and theme.lum(col) > 0.7 else ""
+            out.append('<span class="lfb"%s style="%s;background:%s%s"></span>' % (
                 self.action_attrs({"kind": "service", "domain": "light", "service": "turn_on",
                                    "data": data, "target": {"entity_id": eid}}),
-                w + (";margin-left:%.2f%%" % gap if i else ""), theme.hexc(tuple(int(round(max(0, min(255, float(x))))) for x in rgb))))
+                w + (";margin-left:%.2f%%" % gap if i else ""), theme.hexc(col), ring))
         if not hue:
             return '<div class="lfv">%s</div>' % "".join(out)
         # Rainbow box: opens the hue bar (all the boxes except the last);
@@ -1792,7 +1796,8 @@ class Builder:
         return '<div class="cvb">%s</div>' % self.cover_buttons(eid, full=True)
 
     def cover_slider(self, eid, color=None):
-        """Position slider (like the brightness one): dragged by s.js, sent on release."""
+        """Position slider like the one of Home Assistant (since 2026.x): inverted, like a curtain. The bar
+        shows the closed part: 100 % open = empty bar, 0 % = full bar. Dragged by s.js, sent on release."""
         attr = self.action_attrs({"kind": "cover", "entity": eid, "what": "pos"}).replace("data-a", "data-s")
 
         def fn(e=eid):
@@ -1804,10 +1809,9 @@ class Builder:
                 pct = 0
             g = p["groups"].get(icons.COLOR_GROUP.get("cover", "def")) or p["groups"].get("def") or ("#03a9f4",)
             base = color or g[0]            # colour option of the tile, else colour of the cover icon
-            col = base if pct else p["inact"]
             return ('<span class="lt" style="background:%s"></span><span class="lb" style="width:%d%%;'
-                    'background:%s"><i></i></span>' % (base, pct, col), None)
-        return '<div class="lsl" id="%s"%s>%s</div>' % (self.slot([eid], fn), attr, fn()[0])
+                    'background:%s"><i></i></span>' % (base, 100 - pct, base), None)
+        return '<div class="lsl inv" id="%s"%s>%s</div>' % (self.slot([eid], fn), attr, fn()[0])
 
     def cover_favorites(self, eid, f, color=None):
         """Favourite positions (set in the entity settings of Home Assistant), else 0/25/50/75/100."""

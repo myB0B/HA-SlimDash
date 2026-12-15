@@ -22,6 +22,8 @@
 }
 .sect > * { grid-column: 1 / -1; margin-right: 0; }
 .hs, .sect > .hs { gap: 0; width: auto; margin: 0 -4px; }
+/* equal columns whatever the padding of the cards (a flex basis of 0 does not count it) */
+.hs, .sect > .hs, .hs > .hs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .hs > .card, .hs > div { margin: 0 4px; }
 
 /* ===== Rows (entities card), buttons, switches ===== */

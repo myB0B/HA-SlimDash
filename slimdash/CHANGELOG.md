@@ -3,7 +3,7 @@
 All notable changes to SlimDash. The format follows [Keep a Changelog](https://keepachangelog.com/).
 The detailed development log (measurements, decisions) is in `docs/changelog.md` of the repository.
 
-## 0.8.73 - 0.8.96
+## 0.8.73 - 0.8.97
 
 ### Added
 - `thermostat` card like Home Assistant: dial with the set point and the current temperature (drag the
@@ -22,6 +22,9 @@ The detailed development log (measurements, decisions) is in `docs/changelog.md`
   positions buttons), in the colour of the tile; the stop button is hidden when the cover cannot stop.
 
 ### Fixed
+- Cover position slider inverted like the new Home Assistant one: the bar shows the closed part (empty when open).
+- A horizontal stack inside a horizontal stack keeps its cards on one line, with equal widths.
+- Light theme: pale favourite colours of a lamp have a thin outline, like in Home Assistant.
 - History and statistics graphs: colour names set in the card (e.g. `purple`) are used.
 - Badges: `tap_action` (e.g. toggle) now works, and `show_state` / `show_icon` are used.
 - Light theme: the icon of a lamp lit in white no longer disappears (badges and tiles).

@@ -218,6 +218,7 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 .lsl .lt { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: .2; border-radius: 12px; }
 .lsl .lb { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px 8px 8px 12px; overflow: hidden; }
 .lsl .lb i { position: absolute; right: 5px; top: 10px; width: 4px; height: 21px; border-radius: 4px; background: #fff; }
+.lsl.inv .lb { min-width: 14px; }        /* inverted slider (cover): the handle stays visible at 100 % */
 .lsl .lc { position: absolute; top: 10px; width: 4px; height: 21px; margin-left: -2px; border-radius: 4px; background: #fff; box-shadow: 0 0 2px rgba(0, 0, 0, .6); }
 .lfv { clear: both; height: 42px; white-space: nowrap; font-size: 0; }
 .lfv .lfb { display: inline-block; vertical-align: top; height: 42px; border-radius: 12px; }

@@ -386,3 +386,9 @@ indicator only), theme background image (cost on old devices).
   without it) and `show_state` / `show_icon` (`entity_badge`). Mushroom chips still ignore their tap_action.
 - 0.8.96: light theme: icon of a lit lamp (`light_color`, badges and tiles): a nearly white lamp takes the theme
   "lamp on" colour (was white on white), pale colours are darkened.
+- 0.8.97: (1) horizontal stack inside a horizontal stack: the inner one was displayed as a block (`.hs > div`
+  rule), its tiles wrapped; flex in type 2, equal grid columns in type 3 (a flex basis of 0 ignores the padding of
+  the cards: 251 px vs 273 px, measured; now 266 px each). (2) cover position slider inverted like HA 2026.12
+  (measured: `inverted`, bar = closed part): width = 100 - position, colour of the tile at any position, handle
+  kept visible (`.lsl.inv`), action position = 100 - slider. (3) light theme: pale favourite colours of a lamp get
+  `inset 0 0 0 1px rgba(0,0,0,.12)` when the luminance is above 0.7 (HA border measured on the buttons).

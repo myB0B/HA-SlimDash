@@ -28,7 +28,7 @@ import icons
 import render
 import theme
 
-VERSION = "0.8.96"
+VERSION = "0.8.97"
 HERE = os.path.dirname(os.path.abspath(__file__))
 log = logging.getLogger("slimdash")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -1095,10 +1095,10 @@ class HAClient:
 
     async def run_action(self, a, value=None):
         kind = a.get("kind")
-        if kind == "cover":     # cover position slider; value = position 0..1000
+        if kind == "cover":     # cover position slider (inverted like HA); value 0..1000 = closed part
             f = max(0.0, min(1.0, float(value) / 1000.0))
             return await self.call_service("cover", "set_cover_position",
-                                           {"position": int(round(f * 100))}, {"entity_id": a["entity"]})
+                                           {"position": int(round((1.0 - f) * 100))}, {"entity_id": a["entity"]})
         if kind == "tset":      # thermostat dial; value = position 0..1000 between min and max
             eid = a["entity"]
             at = (self.hub.states.get(eid) or {}).get("a") or {}
