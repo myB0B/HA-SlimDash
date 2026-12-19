@@ -21,8 +21,19 @@ body { padding-left: max(env(safe-area-inset-left), env(safe-area-inset-right));
 .hd { color: #ddd; }
 .hid { display: none !important; }
 hr { border: 0; border-top: 1px solid #333; margin: 6px 0; }
-.hs { display: table; table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 6px 0; margin: 0 -6px 8px; width: -webkit-calc(100% + 12px); width: calc(100% + 12px); }
+.hs { display: table; table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 8px 0; margin: 0 -8px 8px; width: -webkit-calc(100% + 16px); width: calc(100% + 16px); }
 .hs > .card, .hs > div { display: table-cell; vertical-align: top; width: auto; margin: 0; }
+/* horizontal stack inside a horizontal stack (type 1): the inner one stays a cell of the outer table and its cards
+   are inline blocks, like .grid (a nested table or an anonymous table is as wide as the whole row in the old
+   Android WebKit, and Chromium 30 gives it the width of its content) */
+.k-t1 .hs > .hs > .card, .k-t1 .hs > .hs > div { display: inline-block; vertical-align: top; width: 31.7%; margin: 0 2.4% 0 0; }
+.k-t1 .hs > .hs > .card:last-child, .k-t1 .hs > .hs > div:last-child { margin-right: 0; }
+.k-t1 .hs .hs .nb.vt .ti { width: 40px; height: 40px; margin: 6px auto 4px; }
+.k-t1 .hs .hs .nb.vt .ti .ic { width: 40px; height: 40px; }
+/* vertical tile (button) in a row: content centred in the card, like Home Assistant */
+.hs > .nb.vt { vertical-align: middle; }
+.k-t1 .tile.vt.nt { padding-top: 39px; }
+.k-t1 .hs .hs .nb.vt { padding-top: 22px; }
 .grid > .card { display: inline-block; vertical-align: top; }
 .grid.g1 > .card { width: 100%; }
 .grid.g2 > .card { width: 49%; }
@@ -37,7 +48,7 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 #tabs.bot ~ #main { padding-bottom: 64px; }
 #tabs.bot { padding-bottom: env(safe-area-inset-bottom); }
 .ic { display: block; width: 24px; height: 24px; color: #8f969c; }
-.hd .ic { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+.hd .ic { display: inline; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
 .w3 { display: inline-block; vertical-align: top; margin-right: 1%; width: 24%; }
 .w4, .w6 { display: inline-block; vertical-align: top; margin-right: 1%; }
 .w4 { width: 32.3%; }
@@ -73,7 +84,7 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 .sect > .w4 { width: 31.3%; width: -webkit-calc(33.333% - 8px); width: calc(33.333% - 8px); }
 .sect > .w6 { width: 48%; width: -webkit-calc(50% - 8px); width: calc(50% - 8px); }
 .sect > .w9 { width: 73%; width: -webkit-calc(75% - 8px); width: calc(75% - 8px); }
-.sect > .hs { width: -webkit-calc(100% + 4px); width: calc(100% + 4px); }
+.sect > .hs { width: -webkit-calc(100% + 8px); width: calc(100% + 8px); }
 .card .ch { font-size: 24px; line-height: 32px; margin: 4px 0 16px 4px; font-weight: normal; color: #e1e1e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ch + .sec { margin-top: 0; }
 .hd .badge { height: auto; line-height: normal; font-weight: normal; padding: 2px 8px; margin: 0 2px; }
@@ -274,7 +285,7 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 .badge { display: inline-block; background: #1e1e1e; }
 .bn { color: #999; }
 .chips { text-align: left; }
-.badge .ic { display: inline-block; }
+.badge .ic { display: inline; }
 .badges.ar { text-align: right; }
 .badges.ac { text-align: center; }
 .badge { height: 36px; line-height: 34px; padding: 0 12px 0 8px; border-radius: 18px; font-size: 12px; font-weight: 500; margin: 0 4px 8px; white-space: nowrap; }
@@ -298,7 +309,7 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 .gn { white-space: nowrap; overflow: hidden; }
 .gi.on .gs { color: #ffd54f; }
 .gic .ic { margin: 0 auto; }
-.big .tn .ic { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+.big .tn .ic { display: inline; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
 .gauge { text-align: center; }
 .ga { display: block; }
 .ga path { fill: none; stroke-width: 12; stroke-linecap: butt; }
@@ -370,7 +381,7 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 .wx .wr { float: right; text-align: right; margin: 0 0 0 8px; }
 .wx .wt { display: block; font-size: 24px; line-height: 28px; margin: 0; white-space: nowrap; }
 .wx .w2 { display: block; font-size: 14px; line-height: 20px; color: #9b9b9b; white-space: nowrap; }
-.wx .w2 .ic { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; color: inherit; }
+.wx .w2 .ic { display: inline; width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; color: inherit; }
 .wx .wc { display: block; overflow: hidden; margin-top: 0; font-size: 14px; }
 .wx .wn { display: block; font-size: 24px; line-height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wx .wl { display: block; font-size: 14px; line-height: 20px; color: #9b9b9b; white-space: nowrap; overflow: hidden; }
@@ -475,7 +486,7 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 /* ===== Autres ===== */
 .tab { display: inline-block; padding: 10px 14px; color: #aaa; text-decoration: none; }
 .tab.cur { color: #fff; border-bottom: 2px solid #03a9f4; }
-.tab .ic { display: inline-block; width: 20px; height: 20px; vertical-align: -5px; color: inherit; }
+.tab .ic { display: inline; width: 20px; height: 20px; vertical-align: -5px; color: inherit; }
 .tab .tl { margin-left: 6px; }
 .cd { color: #bbb; white-space: nowrap; overflow: hidden; }
 .na .bv, .na .ts { color: #777; }
@@ -529,7 +540,7 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 .thu{display:block;margin-top:5px;font-size:18.8px;line-height:23px}
 .thdc{display:block;font-size:24px;line-height:32px}
 .ths{position:absolute;left:57px;top:172px;width:150px;height:26px;font-size:16px;line-height:26px;white-space:nowrap}
-.ths .ic{display:inline-block;width:16px;height:16px;vertical-align:-3px;color:inherit}
+.ths .ic{display: inline;width:16px;height:16px;vertical-align:-3px;color:inherit}
 .thbs{position:absolute;left:0;top:206px;width:264px;font-size:0;text-align:center}
 .thb{display:inline-block;width:46px;height:46px;margin:0 12px;border:1px solid;border-radius:50%;vertical-align:top;cursor:pointer}
 .thb .ic{display:block;width:24px;height:24px;margin:11px}
@@ -544,3 +555,5 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 .cmb.cmv{padding:0;font-size:14px}
 .cmb .btn.cm .ic{width:22px;height:22px;margin:0 auto;color:inherit}
 .cmb.cmv .btn{display:block;width:auto;margin:4px 0;padding:10px 16px;text-align:left}
+/* SlimDash Satellite (zoom through the viewport): no width limit, the content fills the view at any zoom */
+.k-sat #main, .k-sat #main.cols2 { max-width: none; }

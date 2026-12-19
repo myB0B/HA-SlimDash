@@ -96,6 +96,7 @@ One item per device (or group of identical devices).
 | `name` | Short name used in the address. Letters, digits, `-` and `_`. Case does not matter. |
 | `dashboard` | Dashboard path in Home Assistant (`lovelace` = default dashboard). |
 | `views` | Comma-separated view numbers, starting at `0`. Empty = `0` (first view). |
+| `hide_tabs` | Hides the tab bar (off by default). The connection dot stays and the views are still reachable with `?view=N`. |
 | `tabs_bottom` | Tab bar at the bottom of the screen (on) or at the top (off). |
 | `refresh` | `0` = live updates (recommended). Otherwise the page reloads every N seconds (5–3600), for devices that cannot keep a connection open, such as e-readers. |
 | `device` | `auto` (recommended, also when empty) detects the type from the browser. Force `type 1`, `type 2` or `type 3` if the detection is wrong. |
@@ -142,15 +143,18 @@ The type is chosen from the browser of each device; `/diag` shows the result.
 | Browsers | Android 4.x stock browser, Chrome < 50, iOS < 10, Firefox < 52, unknown | Chrome 50–79, iOS 10–12, Firefox 52–74 | Chrome ≥ 80, iOS ≥ 13, Firefox ≥ 75 |
 | Layout | simple blocks | flexbox | CSS grid, several columns on wide screens |
 | Frigate cameras | 1 image per second | up to 3 images per second | live video |
-| View background image | no | no | yes |
+| View background image | yes (light version) | yes (light version) | yes |
 
 To try another type on a device, add `?type=1`, `?type=2` or `?type=3` to the address.
 
-**View background image** (type 3 only): the image set in the view's *Background* settings is shown
-with its opacity, size, alignment, repeat and fixed / scroll options. SlimDash shrinks it first,
-to the width of the device screen (at most 960, 1600 or 2048 pixels on the long side, never
-enlarged), so that a large photo does not weigh on the device. Types 1 and 2 keep the plain
-theme background, to stay light on old devices.
+**View background image**: the image set in the view's *Background* settings is shown.
+Type 3 follows its opacity, size, alignment, repeat and fixed / scroll options. SlimDash shrinks
+the image first, to the width of the device screen (at most 960, 1600 or 2048 pixels on the long
+side, never enlarged), so that a large photo does not weigh on the device.
+
+Types 1 and 2 get a light version, for old devices: a single 960 px image with the opacity of the view
+already applied on the server (no layer to repaint), always filling the whole page (no repeat, size
+*cover*, scrolling with the page); only the alignment of the view is kept.
 
 ### Type 0: the view as an image (e-readers)
 

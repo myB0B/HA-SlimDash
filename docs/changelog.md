@@ -392,3 +392,33 @@ indicator only), theme background image (cost on old devices).
   (measured: `inverted`, bar = closed part): width = 100 - position, colour of the tile at any position, handle
   kept visible (`.lsl.inv`), action position = 100 - slider. (3) light theme: pale favourite colours of a lamp get
   `inset 0 0 0 1px rgba(0,0,0,.12)` when the luminance is above 0.7 (HA border measured on the buttons).
+- 0.8.98: old engines (Chromium 30 WebView, old Android WebKit; report slimdash-rendu-chromium30): the icon
+  sprite is now before the tabs (Chromium 30 does not resolve a `<use>` to a later symbol: tab icons were
+  empty); horizontal stack inside a horizontal stack in type 1: inner `.hs` is its own fixed table (tiles
+  overlapped / cards pushed off screen), `nb` icons 40 px there.
+- 0.8.99: (1) stack in a stack, type 1: the inner `.hs` stays a cell of the outer table with its cards as
+  inline blocks (a nested table is as wide as the whole row in the Samsung WebKit); `s.js` noCalc no longer sets
+  a pixel width on a `.hs` inside a `.hs` (it gave the inner cell the whole row). (2) `svg.ic` use `display: inline`:
+  Chromium 30 computes `inline-block` on an svg root as `block` (tab and badge icons alone on their line).
+  (3) Satellite app (UA `SlimDashSatellite`): `k-sat` body class, no `max-width` on `#main`, the content fills
+  the view at any zoom (bands below 100 % and at 150 %).
+- 0.8.100: lit `rt` tiles (bubble card, cover tile) had the fixed grey `#1e1e1e` of `s.css` instead of the
+  theme card colour (`.tile.rt.on` now in the theme CSS); vertical button tiles (`nb vt`) in a row have their
+  content centred in the card, like HA (`vertical-align: middle`, `padding-top` in a nested stack).
+- 0.8.101: same geometry in types 1, 2 and 3 (1 px apart at most, measured at 1024, 800 and 600 px): 8 px between
+  all cards (type 1 was 6 px: `.hs` spacing and margins, `.sect > .hs`, `fixWidths` +16/+8), same left and right
+  edges (type 3: `padding-right` of `#main.cols2` removed, 1008 -> 1016 px), stack in a stack on the edges of the
+  row with 8 px between its cards (type 1: exact pixel widths in `fixNested`, last card takes the rounding
+  remainder; types 2 and 3: inner margin 0, type 2 `flex-basis: 32px` = padding and margins of a card).
+- 0.8.102: type 1, stack in a stack: its cards (inline blocks, fixed `height` set by the server) now take the height
+  of the row (`fixNested` reads the height of the cell; the Samsung browser has larger fonts, the cover tile was
+  146 px against 119 px for the buttons) and the content of the vertical tiles is centred from that height.
+- 0.8.103: dashboard option `hide_tabs` (off by default, above `tabs_bottom`): no tab bar, the connection dot stays,
+  views reachable with `?view=N` (`spec["hide_tabs"]` in `h_page`, schema, translations, DOCS).
+- 0.8.104: view background image on types 1 and 2 (`theme.bg_css_light`): one 960 px image whose veil (opacity of
+  the view, theme colour) is applied by `/<name>/img` (`shrink_image(veil)`, params `o` and `c`, cached): no gradient
+  layer to repaint; always `cover`, no repeat, `scroll`, only the alignment kept; `body` transparent. Type 3 unchanged.
+- 0.8.105: icon-only buttons (issues #11, #12): `custom:button-card` / `custom:mushroom-template-card` with no entity,
+  no name and no text but an icon and a tap action are shown (they were dropped as spacers); vertical tile with
+  `nt` class centres the icon (type 1 padding), mushroom `color` (Jinja) is used as icon colour; icon-only button-card
+  has 2 rows instead of 5. A card with no icon or no action stays a spacer.

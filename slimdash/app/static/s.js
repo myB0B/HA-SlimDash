@@ -3,6 +3,8 @@
   var SD = window.SD;
   var conn = SD.c, errs = 0;
   var L = SD.L;   /* texts in the language of Home Assistant (months, days, "ago" words) */
+  /* SlimDash Satellite app: the page zoom is done by its viewport, the content must follow the width of the view */
+  if (/SlimDashSatellite/.test(navigator.userAgent)) { document.body.className += ' k-sat'; }
 
   function $(id) { return document.getElementById(id); }
   function qs(extra) {
@@ -654,15 +656,46 @@
     }
     var h = document.querySelectorAll('.hs');
     for (k = 0; k < h.length; k++) {
+      if (/(^| )hs( |$)/.test(h[k].parentNode.className)) { continue; }   /* stack in a stack: a cell of the outer one */
       h[k].style.width = '';
       W = h[k].parentNode.clientWidth;
-      h[k].style.width = (W + (/(^| )sect( |$)/.test(h[k].parentNode.className) ? 4 : 12)) + 'px';
+      h[k].style.width = (W + (/(^| )sect( |$)/.test(h[k].parentNode.className) ? 8 : 16)) + 'px';
+    }
+  }
+  /* type 1: cards of a stack inside a stack, equal widths with 8 px between them (exact pixels, like the other rows) */
+  function fixNested() {
+    if (!/(^| )k-t1( |$)/.test(document.body.className)) { return; }
+    var h = document.querySelectorAll('.hs > .hs'), i, j, c, n, W, w, H, ti, tx, pad;
+    for (i = 0; i < h.length; i++) {
+      c = h[i].children; n = c.length; W = h[i].clientWidth;
+      if (!n || !W) { continue; }
+      w = Math.floor((W - 8 * (n - 1)) / n);
+      for (j = 0; j < n; j++) {
+        if (c[j].getAttribute('data-h0') === null) { c[j].setAttribute('data-h0', c[j].style.height || ''); }
+        c[j].style.height = c[j].getAttribute('data-h0');
+        c[j].style.paddingTop = '';
+        c[j].style.width = (j < n - 1 ? w : W - (n - 1) * (w + 8)) + 'px';   /* the last one takes the rounding remainder */
+        c[j].style.marginRight = (j < n - 1 ? 8 : 0) + 'px';
+      }
+      /* the cell is as high as the row (the other cards): the cards take its height, their content stays centred */
+      H = h[i].clientHeight;
+      for (j = 0; j < n; j++) {
+        if (H > c[j].offsetHeight) { c[j].style.height = H + 'px'; }
+        ti = c[j].querySelector('.ti'); tx = c[j].querySelector('.tx');
+        if (ti && tx && /(^| )vt( |$)/.test(c[j].className)) {
+          c[j].style.paddingTop = '0px';
+          pad = Math.round((c[j].offsetHeight - (tx.getBoundingClientRect().bottom - ti.getBoundingClientRect().top + 6)) / 2);
+          c[j].style.paddingTop = Math.max(10, pad) + 'px';
+        }
+      }
     }
   }
   if (noCalc) {
     fixWidths();
     window.addEventListener('resize', function () { setTimeout(fixWidths, 100); });
   }
+  fixNested();   /* after the rows: it measures the width of their cells */
+  window.addEventListener('resize', function () { setTimeout(fixNested, 220); });
 
   clock();
   setInterval(clock, 10000);

@@ -28,7 +28,7 @@ import icons
 import render
 import theme
 
-VERSION = "0.8.97"
+VERSION = "0.8.105"
 HERE = os.path.dirname(os.path.abspath(__file__))
 log = logging.getLogger("slimdash")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -178,7 +178,7 @@ def load_options():
             str(d.get("theme") or "").strip().lower(), "view")
         dashes.append({"name": name, "url_path": url_path, "views": views, "theme": th,
                        "refresh": max(0, refresh), "device": device,
-                       "tabs_bottom": bool(d.get("tabs_bottom")),
+                       "tabs_bottom": bool(d.get("tabs_bottom")), "hide_tabs": bool(d.get("hide_tabs")),
                        "label": "%s / %s" % (url_path or "lovelace",
                                              ",".join(views) or "1st view")})
     opts["_dashes"] = dashes
@@ -250,8 +250,10 @@ class Hub:
         p = self.palette_for(dash, view)
         out = theme.css(p, cls)
         bg = (view or {}).get("bg")
-        if bg and dash and cls == "t3":      # view background image: type 3 only
+        if bg and dash and cls == "t3":      # view background image
             out += theme.bg_css(p, quote(dash.name), bg)
+        elif bg and dash and cls in ("t1", "t2"):    # light version (one size, veil already in the image)
+            out += theme.bg_css_light(p, quote(dash.name), bg)
         return "<style>%s</style>" % out
 
     def changed(self, keys):
@@ -1358,8 +1360,9 @@ async def h_page(req):
     page = var.pages.get(idx)
     if page is None:
         tabs = ""
-        # No tabs if there is only one view (the connection dot is separate).
-        if len(dash.tab_indices) > 1:
+        # No tabs if there is only one view or if the dashboard hides them (the connection dot is separate;
+        # the views stay reachable with ?view=N).
+        if len(dash.tab_indices) > 1 and not dash.spec["hide_tabs"]:
             byidx = {v["index"]: v for v in dash.views}
             tabs = '<div id="tabs" class="%s">' % ("bot" if dash.spec["tabs_bottom"] else "top")
             for i in dash.tab_indices:
@@ -1377,8 +1380,9 @@ async def h_page(req):
                     render.E(dash.name), i, name, label)
             tabs += "</div>"
         title = str(view["title"])
-        body = var.sprite + var.body.get(view["index"], "")
-        page = page_shell(hub, dash, title, body, tabs, cls=cls, var=var, view=view).encode("utf-8")
+        body = var.body.get(view["index"], "")
+        # sprite before the tabs: Chromium 30 does not resolve a <use> pointing to a later symbol
+        page = page_shell(hub, dash, title, body, var.sprite + tabs, cls=cls, var=var, view=view).encode("utf-8")
         var.pages[idx] = page
     t = req.query.get("type")
     if t in TYPES:      # forced type: kept when changing tab (not in the cached page)
@@ -1590,28 +1594,43 @@ async def h_img(req):
         # per image, then kept.
         w = req.query.get("w", "")
         if w.isdigit() and int(w) in theme.BG_SIZES:
-            small = cache.get(url + "#" + w)
+            # types 1 and 2: the veil of the theme (opacity o, colour c) is applied in the image
+            o, c = req.query.get("o", ""), req.query.get("c", "")
+            veil = None
+            if o.isdigit() and 0 <= int(o) <= 100 and len(c) == 6 and all(ch in "0123456789abcdefABCDEF" for ch in c):
+                veil = (int(o) / 100.0, tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)))
+            ckey = "%s#%s#%s#%s" % (url, w, o if veil else "", c if veil else "")
+            small = cache.get(ckey)
             if not small or small[0] != ent[0]:
                 body, ctype = await asyncio.get_running_loop().run_in_executor(
-                    None, shrink_image, ent[1], ent[2], int(w))
+                    None, shrink_image, ent[1], ent[2], int(w), veil)
                 small = (ent[0], body, ctype)
-                cache[url + "#" + w] = small
+                cache[ckey] = small
             return web.Response(body=small[1], headers={"Content-Type": small[2],
                                                         "Cache-Control": "max-age=86400"})
     return web.Response(body=ent[1], headers={"Content-Type": ent[2], "Cache-Control": "max-age=600"})
 
 
-def shrink_image(body, ctype, side):
+def shrink_image(body, ctype, side, veil=None):
     """Shrinks the image so that its longest side is at most "side" pixels (never
-    enlarged). Without Pillow, or unreadable image: the original image."""
+    enlarged). veil = (opacity of the image, (r, g, b) of the veil): the image is blended with the
+    colour (always an opaque JPEG). Without Pillow, or unreadable image: the original image."""
     try:
         from PIL import Image, ImageOps
         im = Image.open(io.BytesIO(body))
         im = ImageOps.exif_transpose(im)
-        if max(im.size) <= side:
+        if max(im.size) > side:
+            im.thumbnail((side, side), Image.LANCZOS)
+        elif not veil:
             return body, ctype
-        im.thumbnail((side, side), Image.LANCZOS)
         buf = io.BytesIO()
+        if veil:
+            flat = Image.new("RGB", im.size, veil[1])
+            src = im.convert("RGBA")
+            flat.paste(src, mask=src.split()[3])
+            im = Image.blend(Image.new("RGB", im.size, veil[1]), flat, veil[0])
+            im.save(buf, "JPEG", quality=68, optimize=True, progressive=True)
+            return buf.getvalue(), "image/jpeg"
         if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
             im.convert("RGBA").save(buf, "PNG", optimize=True)
             return buf.getvalue(), "image/png"

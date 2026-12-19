@@ -341,6 +341,20 @@ def bg_css(p, name, bg):
                layers(BG_SIZES[1]), layers(BG_SIZES[2])))
 
 
+def bg_css_light(p, name, bg):
+    """Background image of a view on types 1 and 2: light version. One size (960), the veil of the
+    theme already applied in the image by /<name>/img (no gradient to repaint), always filling
+    the page (cover, no repeat, scrolling with the page): old browsers repaint nothing else."""
+    r, g, b = parse(p["bg"])[:3]
+    pos = bg.get("alignment")
+    pos = pos if pos in ("top left", "top center", "top right", "center left", "center",
+                         "center right", "bottom left", "bottom center", "bottom right") else "center"
+    url = "/%s/img?i=%s&w=%d&o=%d&c=%02x%02x%02x" % (name, bg["key"], BG_SIZES[0], round(bg["opacity"]), r, g, b)
+    return ("html{min-height:100%%;background-color:%s;background-image:url(%s);background-size:cover;"
+            "background-position:%s;background-repeat:no-repeat;background-attachment:scroll}"
+            "body{background:transparent}" % (p["bg"], url, pos))
+
+
 def css(p, cls):
     """Palette -> CSS rules (inserted in the page, after the style sheets)."""
     d = dict(p)
@@ -349,6 +363,8 @@ def css(p, cls):
         # picture card image: rounded itself (old WebKit does not clip it
         # to the rounded corners of the card)
         ".pic .pi,.pic .pb{border-radius:%(rad)s}"
+        # tile of the "rt" family lit: the card colour of the theme (s.css has a fixed grey)
+        ".tile.rt.on{background:%(card)s}"
         ".btn{background:%(soft)s;color:%(text)s}.subs .badge{background:%(soft)s}"
         ".sic .hs>.card{background:%(soft)s}"
         ".hd,.hd .ic,.rt .ts,.btn.cv .ic{color:%(text)s}"

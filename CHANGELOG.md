@@ -3,9 +3,11 @@
 All notable changes to SlimDash. The format follows [Keep a Changelog](https://keepachangelog.com/).
 The detailed development log (measurements, decisions) is in `docs/changelog.md` of the repository.
 
-## 0.8.73 - 0.8.97
+## 0.8.73 - 0.8.105
 
 ### Added
+- View background image on types 1 and 2: a light version (one small image, filling the page, no repeat).
+- Dashboard option `hide_tabs` to hide the tab bar (off by default).
 - `thermostat` card like Home Assistant: dial with the set point and the current temperature (drag the
   handle to set the temperature), action, - / + buttons, colours of the mode (heat, cool, auto).
   A menu (three dots, top right) changes the mode: off, heat, cool, auto.
@@ -22,9 +24,16 @@ The detailed development log (measurements, decisions) is in `docs/changelog.md`
   positions buttons), in the colour of the tile; the stop button is hidden when the cover cannot stop.
 
 ### Fixed
+- Icon-only buttons (`custom:button-card`, `custom:mushroom-template-card` with an icon and a tap action but no text) are no longer dropped.
 - Cover position slider inverted like the new Home Assistant one: the bar shows the closed part (empty when open).
 - A horizontal stack inside a horizontal stack keeps its cards on one line, with equal widths.
 - Light theme: pale favourite colours of a lamp have a thin outline, like in Home Assistant.
+- Old browsers (Android 4.4 WebView, old WebKit): tab icons shown again; a horizontal stack inside another no longer overlaps or pushes cards off screen.
+- Old browsers: stack in a stack fixed in the Samsung browser; tab and badge icons stay on the line of their text in Chromium 30.
+- SlimDash Satellite app: the page fills the width at any zoom level.
+- Lit tiles (bubble card, cover) use the theme card colour; button tiles in a row are centred vertically.
+- Same margins and 8 px gaps between cards in the three device types, including the stack inside a stack.
+- Old browsers: the cards of a stack inside a stack have the height of their row.
 - History and statistics graphs: colour names set in the card (e.g. `purple`) are used.
 - Badges: `tap_action` (e.g. toggle) now works, and `show_state` / `show_icon` are used.
 - Light theme: the icon of a lamp lit in white no longer disappears (badges and tiles).

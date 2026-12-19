@@ -19,6 +19,11 @@ configuration:
         description: >-
           Comma-separated view numbers (0 = first view), e.g. 0,2,4. Empty = 0. Each
           view becomes a tab.
+      hide_tabs:
+        name: Hide the tabs
+        description: >-
+          On: no tab bar (the connection dot stays). The views are still reachable with
+          ?view=N in the address. Off (default): the tabs are shown.
       tabs_bottom:
         name: Tabs at the bottom
         description: >-

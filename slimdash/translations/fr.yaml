@@ -20,6 +20,11 @@ configuration:
         description: >-
           Numéros des vues à afficher, séparés par des virgules (0 = première vue),
           ex. 0,2,4. Vide = 0. Chaque vue devient un onglet.
+      hide_tabs:
+        name: Masquer les onglets
+        description: >-
+          Activé : pas de barre d'onglets (le voyant de connexion reste). Les vues restent
+          accessibles avec ?view=N dans l'adresse. Désactivé (par défaut) : onglets affichés.
       tabs_bottom:
         name: Onglets en bas
         description: >-

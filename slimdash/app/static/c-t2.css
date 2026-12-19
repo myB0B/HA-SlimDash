@@ -8,8 +8,8 @@ body { color: var(--text); }
 .ic { display: block; width: 24px; height: 24px; }
 .hs { display: flex; width: auto; margin: 0 -4px 8px; border-spacing: 0; }
 .hs > .card, .hs > div { display: block; flex: 1 1 0; min-width: 0; margin: 0 4px; }
-.hs > .hs { display: flex; }      /* horizontal stack inside a horizontal stack */
-.hd .ic { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+.hs > .hs { display: flex; margin: 0; flex-basis: 32px; }   /* basis 0 ignores the 2 x 12 px padding and the 2 x 4 px margins of the cards: same width as a card */      /* horizontal stack inside a horizontal stack */
+.hd .ic { display: inline; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
 #tabs.bot { background: var(--card); border-top-color: var(--line); }
 #tabs.bot .tab.cur { border-top-color: var(--accent); }
 .vs > .tile.rt { display: flex; }
@@ -110,7 +110,7 @@ body { color: var(--text); }
 .gi.on .gs { color: var(--text); }
 .gic .ic { margin: 0 auto; color: inherit; }
 .gi.dc-def .gic { color: #5d9ad1; }
-.big .tn .ic { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+.big .tn .ic { display: inline; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
 .gauge { text-align: center; }
 .ga path { fill: none; stroke-width: 12; stroke-linecap: butt; }
 .ga .gb { stroke: var(--line); }
@@ -143,7 +143,7 @@ body { color: var(--text); }
 .fd .wsym { display: block; width: auto; }
 .fd .wsym .ic { width: 26px; height: 26px; margin: 3px auto; }
 .wl, .fn, .fl { color: var(--muted); }
-.wx .w2 .ic { display: inline-block; }
+.wx .w2 .ic { display: inline; }
 
 /* ===== Graphs and statistics cards ===== */
 .chart { display: block; }

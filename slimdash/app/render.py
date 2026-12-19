@@ -1376,6 +1376,8 @@ class Builder:
                   icon_color=None, card=None, color=None, style_extra=""):
         """color = colour option of a tile or a button: the icon takes it when the entity
         is active (always for a button, a scene, a script)."""
+        if vertical and not state_html and not re.sub(r"<[^>]*>", "", name_html or "").strip():
+            base_extra += " nt"     # icon-only button: icon centred in the card
         base = "card tile w%d%s%s" % (cols, " vt" if vertical else "", base_extra)
         if color and not icon_color and mc_class(color) and (
                 not eid or domain_of(eid) in STATELESS):
@@ -2900,13 +2902,13 @@ class Builder:
     def c_custom_button_card(self, c):
         eid = c.get("entity")
         name = c.get("name") if isinstance(c.get("name"), str) and "[[[" not in c.get("name") else None
-        if not eid and not name:
-            return ""  # spacer or 100 % JavaScript card
         act = self.resolve_action(c.get("tap_action"), eid,
                                   self.default_tap(eid) if eid else "none")
-        nm = E(self.nm(eid, name) if eid else name) if c.get("show_name", True) else ""
-        state = self.text_slot(eid) if eid and c.get("show_state", False) else ""
         icon = c.get("icon") if isinstance(c.get("icon"), str) and "[[[" not in c.get("icon") else None
+        if not eid and not name and not (icon and act):
+            return ""  # spacer or 100 % JavaScript card (an icon-only button has an icon and an action)
+        nm = E(self.nm(eid, name) if eid else (name or "")) if c.get("show_name", True) else ""
+        state = self.text_slot(eid) if eid and c.get("show_state", False) else ""
         layout = str(c.get("layout") or "vertical")
         h = self.card_style(c).get("h")
         if h and h <= 80:
@@ -2916,7 +2918,7 @@ class Builder:
             return self.tile_html(eid, nm, state, act, cfg_icon=icon, base_extra=" bt bc",
                                   cols=cols, rows=1, card=c)
         if layout == "vertical":
-            cols, rows = self.size(c, 12, None if self.in_stack else 5)
+            cols, rows = self.size(c, 12, None if self.in_stack else (5 if (nm or state) else 2))
         else:
             cols, rows = self.size(c, 12, 1)
         return self.tile_html(eid, nm, state, act, cfg_icon=icon, base_extra=" bt" + (" big5" if rows and rows >= 4 else ""),
@@ -2929,10 +2931,10 @@ class Builder:
         eid = c.get("entity")
         primary = c.get("primary") or ""
         secondary = c.get("secondary") or ""
-        if not primary and not secondary and not eid:
-            return ""
         act = self.resolve_action(c.get("tap_action"), eid, "none")
         icon = c.get("icon") if not has_tpl(c.get("icon")) else None
+        if not primary and not secondary and not eid and not (icon and act):
+            return ""   # an icon-only button has an icon and an action
         vertical = c.get("layout") == "vertical"
         cols, rows = self.size(c, 6, 2 if vertical else 1)
         if vertical and self.in_stack and not c.get("grid_options") and not c.get("layout_options"):
@@ -2940,7 +2942,7 @@ class Builder:
         return self.tile_html(eid, self.tpl_slot(primary), self.tpl_slot(secondary) if secondary else "",
                               act, cfg_icon=icon or "mdi:dot", optimistic=False,
                               cols=cols, rows=rows, vertical=vertical,
-                              icon_color=c.get("icon_color"), card=c)
+                              icon_color=c.get("icon_color") or c.get("color"), card=c)
 
     def c_custom_mushroom_chips_card(self, c):
         al = {"end": " ar", "center": " ac", "justify": " ac"}.get(c.get("alignment"), "")
