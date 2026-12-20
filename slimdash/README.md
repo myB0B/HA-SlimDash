@@ -8,6 +8,11 @@ dashboards as an ultra-light HTML page that even very old browsers can display s
 
 ![Supports aarch64][aarch64-shield] ![Supports amd64][amd64-shield]
 
+> **New: SlimDash Satellite.** An Android app, made for the same old devices (Android 4.4 and
+> later), that shows your SlimDash dashboard full screen and turns the device into a Home
+> Assistant device: battery, light, motion, camera, speaker and screen as entities, through
+> the ESPHome integration. See [SlimDash Satellite](https://github.com/myB0B/HA-SlimDash-Satellite).
+
 ## Warning
 
 **Use these old devices at your own risk!** An old device comes with a few risks:

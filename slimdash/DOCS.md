@@ -6,6 +6,11 @@ SlimDash publishes Home Assistant dashboards as ultra-light HTML pages for old d
 Each device opens a simple address, such as `http://192.168.1.10:8099/kitchen`, in its
 browser.
 
+> **New: SlimDash Satellite.** An Android app, made for the same old devices (Android 4.4 and
+> later), that shows your SlimDash dashboard full screen and turns the device into a Home
+> Assistant device: battery, light, motion, camera, speaker and screen as entities, through
+> the ESPHome integration. See [SlimDash Satellite](#slimdash-satellite-android-app).
+
 ## Warning
 
 **Use these old devices at your own risk!** An old device comes with a few risks:
@@ -83,6 +88,7 @@ sizes, columns and order.
 | `http://IP:8099/` | The list of published dashboards (or the only one, directly). |
 | `http://IP:8099/name` | The dashboard `name`; each published view is a tab. |
 | `http://IP:8099/diag` | Open it **on the device**: what its browser reports and the type detected. |
+| `http://IP:8099/api/dashboards` | The published dashboards as JSON, for apps: `version`, `key_required` and, for each dashboard, `name`, `title`, `path` and `label` (same titles, labels and order as the home page, no redirection). Same access rules as the pages: `403` without the right `access_key`. |
 | `http://IP:8099/debug` | Server status: Home Assistant connection, entities, Frigate, cached renders. |
 
 ## Options
@@ -317,10 +323,43 @@ A page with cameras reloads itself every hour, to keep old browsers healthy.
 ## Device tips
 
 - **Old Android tablets**: use the stock browser or an old Chrome, in full screen; keep the
-  screen on with the system settings or a kiosk app.
+  screen on with the system settings or a kiosk app. Or use the
+  [SlimDash Satellite](#slimdash-satellite-android-app) app, made for this.
 - **Old iPads**: add the page to the home screen (Share > Add to Home Screen) to open it full
   screen.
 - **E-readers (Kindle…)**: set `refresh` to 60–300 seconds and `theme` to `ha light`.
+
+## SlimDash Satellite (Android app)
+
+[SlimDash Satellite](https://github.com/myB0B/HA-SlimDash-Satellite) is an Android app, made by
+the same author, for the same old devices (Android 4.4 and later). It is optional: any browser
+still works.
+
+- **It shows your SlimDash dashboard full screen** in a web view, with standby, night mode, a
+  kiosk option, a zoom from 50 to 200 %, and a waiting page that retries by itself when
+  SlimDash is unreachable.
+- **It makes the device a Home Assistant device**, through the ESPHome integration: battery,
+  light, motion, camera, speaker, screen and settings appear as entities, and the dashboard can
+  be changed from Home Assistant. No Home Assistant token is stored on the device.
+
+What SlimDash does for it:
+
+- **First start:** the app finds Home Assistant on the network, then asks
+  `http://IP:8099/api/dashboards` for the list of published dashboards (older versions of SlimDash
+  have no such page: the app then reads `http://IP:8099/`). If you set
+  `access_key`, the app asks for it once and adds it to the addresses it opens. If the list can't
+  be read, type the name of the dashboard (the end of its address).
+- **Rendering:** the app adds `SlimDashSatellite/<version>` to the end of the browser's
+  identification. Its web view is Chromium 30 on Android 4.4, so SlimDash sends it the **type 1**
+  page there (and the type of the engine on newer Android versions). At any zoom level the page
+  fills the width of the screen.
+- **Page look:** the page looks like the one of the stock browser. The tab bar can be hidden
+  with `hide_tabs`, handy on a wall tablet that shows a single view.
+- **Troubleshooting:** *Access denied (403)* means `access_key` or `allowed_networks` does not
+  match the device. Open `/diag` on the device to see what it reports.
+
+The app, its installation, its settings and its entities are described in its own
+[documentation](https://github.com/myB0B/HA-SlimDash-Satellite#readme).
 
 ## Tip
 

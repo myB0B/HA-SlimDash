@@ -422,3 +422,5 @@ indicator only), theme background image (cost on old devices).
   no name and no text but an icon and a tap action are shown (they were dropped as spacers); vertical tile with
   `nt` class centres the icon (type 1 padding), mushroom `color` (Jinja) is used as icon colour; icon-only button-card
   has 2 rows instead of 5. A card with no icon or no action stays a spacer.
+- 0.8.106: `GET /api/dashboards` (`h_api_dashboards`, registered before `/{name}`): JSON `version`, `key_required`,
+  `dashboards[name,title,path,label]`, same titles/labels/order as `h_index`, no redirect, `no-store`, guarded like the pages.

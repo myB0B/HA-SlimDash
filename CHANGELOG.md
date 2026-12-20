@@ -3,9 +3,10 @@
 All notable changes to SlimDash. The format follows [Keep a Changelog](https://keepachangelog.com/).
 The detailed development log (measurements, decisions) is in `docs/changelog.md` of the repository.
 
-## 0.8.73 - 0.8.105
+## 0.8.73 - 0.8.106
 
 ### Added
+- `GET /api/dashboards`: JSON list of the published dashboards, for apps such as SlimDash Satellite (same access rules as the pages).
 - View background image on types 1 and 2: a light version (one small image, filling the page, no repeat).
 - Dashboard option `hide_tabs` to hide the tab bar (off by default).
 - `thermostat` card like Home Assistant: dial with the set point and the current temperature (drag the

@@ -28,7 +28,7 @@ import icons
 import render
 import theme
 
-VERSION = "0.8.105"
+VERSION = "0.8.106"
 HERE = os.path.dirname(os.path.abspath(__file__))
 log = logging.getLogger("slimdash")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -1317,6 +1317,17 @@ async def h_index(req):
                         headers={"Cache-Control": "no-store", "Vary": "User-Agent"})
 
 
+async def h_api_dashboards(req):
+    """JSON list of the published dashboards, for apps (SlimDash Satellite). Same titles, labels
+    and order as the home page; never redirects. Protected by the guard like the pages."""
+    hub = req.app["hub"]
+    return web.json_response(
+        {"version": VERSION, "key_required": bool(hub.opts.get("access_key")),
+         "dashboards": [{"name": d.name, "title": dash_title(d), "path": "/" + quote(d.name),
+                         "label": d.spec["label"]} for d in hub.dashes.values()]},
+        headers={"Cache-Control": "no-store"})
+
+
 async def h_diag(req):
     """What the device reports, and the type SlimDash deduces from it."""
     hub = req.app["hub"]
@@ -1724,6 +1735,7 @@ def main():
     app.router.add_get("/", h_index)
     app.router.add_get("/debug", h_debug)
     app.router.add_get("/diag", h_diag)
+    app.router.add_get("/api/dashboards", h_api_dashboards)
     app.router.add_get("/favicon.ico", h_favicon)
     app.router.add_get("/manifest.json", h_manifest)
     app.router.add_get("/static/icon-192.png", h_icon192)

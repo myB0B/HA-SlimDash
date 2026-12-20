@@ -1,4 +1,4 @@
-# HA-SlimDash 0.8.105
+# HA-SlimDash 0.8.106
 
 ![SlimDash](docs/banner.jpg)
 
@@ -8,6 +8,11 @@ Safari, Kindle…
 
 Publish the dashboards you already use, or build one made for each device (only the cards it
 needs, larger buttons, a light theme for an e-reader), each under its own address.
+
+> **New: [SlimDash Satellite](https://github.com/myB0B/HA-SlimDash-Satellite).** An Android app, made for the
+> same old devices (Android 4.4 and later), that shows your SlimDash dashboard full screen and turns the
+> device into a Home Assistant device: battery, light, motion, camera, speaker and screen as entities,
+> through the ESPHome integration.
 
 ![SlimDash on four old devices](docs/devices-1.jpg)
 
