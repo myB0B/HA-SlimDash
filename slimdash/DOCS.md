@@ -249,6 +249,7 @@ Each card is recognised by its `type` in the dashboard YAML.
 | `custom:mushroom-entity-card` | Tile; texts and colours computed by Home Assistant. |
 | `custom:mushroom-template-card` | Tile; Jinja templates computed by Home Assistant. |
 | `custom:mushroom-chips-card` | Chips, including the weather chip. |
+| `custom:mushroom-title-card` | Title and subtitle (text or Jinja templates computed by Home Assistant), with `alignment`. |
 | `custom:stack-in-card` | One card containing the stacked cards. |
 | `custom:statistics-graph-chart-card` | Values and curves or bars. |
 | `custom:digital-clock` | Date and time formats, sizes and weights. |

@@ -424,3 +424,5 @@ indicator only), theme background image (cost on old devices).
   has 2 rows instead of 5. A card with no icon or no action stays a spacer.
 - 0.8.106: `GET /api/dashboards` (`h_api_dashboards`, registered before `/{name}`): JSON `version`, `key_required`,
   `dashboards[name,title,path,label]`, same titles/labels/order as `h_index`, no redirect, `no-store`, guarded like the pages.
+- 0.8.107: `custom:mushroom-title-card` (issue #14): `c_custom_mushroom_title_card`, `.mt/.mt1/.mt2` in s.css, `alignment` as inline text-align, title and subtitle through `tpl_slot`.
+- 0.8.108: digital-clock card honours `grid_options.rows` (`self.height(rows)`); it was 124 px natural instead of 120 px (2 rows), columns 2+4 and 3+3 ended 4 px apart (view dashboard-slimdash/meteo).

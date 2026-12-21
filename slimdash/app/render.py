@@ -2944,6 +2944,17 @@ class Builder:
                               cols=cols, rows=rows, vertical=vertical,
                               icon_color=c.get("icon_color") or c.get("color"), card=c)
 
+    def c_custom_mushroom_title_card(self, c):
+        """Title and subtitle (text or Jinja templates computed by Home Assistant), aligned."""
+        title, sub = c.get("title") or "", c.get("subtitle") or ""
+        if not title and not sub:
+            return ""
+        al = c.get("alignment") if c.get("alignment") in ("start", "center", "end", "justify") else "start"
+        al = {"start": "left", "end": "right", "justify": "center"}.get(al, al)
+        return '<div class="mt" style="text-align:%s">%s%s</div>' % (
+            al, self.tpl_slot(title, "div", "mt1") if title else "",
+            self.tpl_slot(sub, "div", "mt2") if sub else "")
+
     def c_custom_mushroom_chips_card(self, c):
         al = {"end": " ar", "center": " ac", "justify": " ac"}.get(c.get("alignment"), "")
         inner = self.chips_inner(c)
@@ -3058,8 +3069,10 @@ class Builder:
         pad = str(c.get("padding") or "8px")
         if not re.match(r"^(\d{1,2}px\s*){1,4}$", pad):
             pad = "8px"
-        return ('<div class="card clock" style="padding:%s">%s%s</div>' % (
-            pad.strip(), line(c.get("firstLineFormat"), c.get("firstLineLayout"), "HH:mm", 2.8),
+        _, rows = self.size(c, 12, None)     # grid_options.rows: exact height like HA, else natural
+        hs = self.height(rows)
+        return ('<div class="card clock" style="padding:%s%s">%s%s</div>' % (
+            pad.strip(), (";" + hs) if hs else "", line(c.get("firstLineFormat"), c.get("firstLineLayout"), "HH:mm", 2.8),
             line(c.get("secondLineFormat"), c.get("secondLineLayout"), "ccc d LLL", 1.6)))
 
     def c_fallback(self, c):

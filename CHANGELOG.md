@@ -3,9 +3,10 @@
 All notable changes to SlimDash. The format follows [Keep a Changelog](https://keepachangelog.com/).
 The detailed development log (measurements, decisions) is in `docs/changelog.md` of the repository.
 
-## 0.8.73 - 0.8.106
+## 0.8.73 - 0.8.108
 
 ### Added
+- `custom:mushroom-title-card`: title and subtitle (Jinja templates computed by Home Assistant), with alignment.
 - `GET /api/dashboards`: JSON list of the published dashboards, for apps such as SlimDash Satellite (same access rules as the pages).
 - View background image on types 1 and 2: a light version (one small image, filling the page, no repeat).
 - Dashboard option `hide_tabs` to hide the tab bar (off by default).
@@ -25,6 +26,7 @@ The detailed development log (measurements, decisions) is in `docs/changelog.md`
   positions buttons), in the colour of the tile; the stop button is hidden when the cover cannot stop.
 
 ### Fixed
+- `custom:digital-clock` now follows `grid_options.rows` (exact height), so columns of a view end at the same height.
 - Icon-only buttons (`custom:button-card`, `custom:mushroom-template-card` with an icon and a tap action but no text) are no longer dropped.
 - Cover position slider inverted like the new Home Assistant one: the bar shows the closed part (empty when open).
 - A horizontal stack inside a horizontal stack keeps its cards on one line, with equal widths.
