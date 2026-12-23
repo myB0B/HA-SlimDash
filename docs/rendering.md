@@ -32,9 +32,13 @@ In the Modern class: no `gap` on flexbox rows (missing in Chrome 80–83 and Saf
   has at least two sections; a single column stays centred. A section spanning several columns
   (`column_span` 2 to 4) takes the whole available width, even when alone in the view (several columns
   only from 684 px, as in Home Assistant).
-- **View background image** (type 3 only): Home Assistant settings (opacity, size, alignment, repeat,
+- **View background image** (all types): Home Assistant settings (opacity, size, alignment, repeat,
   fixed / scrolling); the image is shrunk by the server (Pillow) to 960, 1600 or 2048 px depending on
-  the screen width, never enlarged, then cached. Types 1 and 2: theme background, no image.
+  the screen width, never enlarged, then cached. Types 1 and 2 get a light version: one 960 px image, the
+  veil (opacity) already blended in, filling the page, no repeat, scrolling with the page.
+- **Simple card styles**: `font-size` (text only, heights unchanged), `padding`, `margin`, `border-radius`, `color`,
+  `opacity`, `font-weight`, `text-align` and `letter-spacing` written in a card's `card_mod` / `uix` style
+  (`app/fscale.py`); the text size is applied by scaled copies of the font rules under a class `zNN`.
 - **Theme**: the one chosen in each view of the dashboard (Edit view > Theme); without a theme, the
   Home Assistant default theme. Dashboard `theme` option: `view` (default), `ha light` or `ha dark`
   (the Home Assistant default theme for all views; the old French values `vue`, `ha clair`,
@@ -75,8 +79,8 @@ Any other card: a readable list of the entities it contains.
 ## Deliberate limitations
 
 Not supported: `map`, `iframe` cards, media players, calendars, energy, pop-ups, `auto-entities`,
-sliders other than the light ones (volume…), live video, trend arrows, `card_mod` styles (except the
-background and height of a card), background image on types 1 and 2, and the theme effects on type 1.
+sliders other than the light ones (volume…), live video, trend arrows, `card_mod` styles other than the simple ones (background, height, `font-size`, `padding`, `margin`, `border-radius`,
+`color`, `opacity`...), the full-quality background image on types 1 and 2 (a light version is used), and the theme effects on type 1.
 Possible actions: toggle, press, call a service, set a light (colour, brightness, temperature),
 navigate between the published views. The icon of a light that is on takes its real colour.
 

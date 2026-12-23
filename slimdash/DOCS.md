@@ -323,8 +323,8 @@ The `sensor` card and the tile trend graph draw one point per hour with a rounde
 `statistics-graph`, and the axis on the type 0 image.
 
 **Not supported**: `map`, `iframe`, media players, calendars, energy dashboard cards, pop-ups,
-`custom:auto-entities`, sliders other than light sliders, card-mod styles (except background and
-height), and the background image of a view on types 1 and 2 (type 3 only).
+`custom:auto-entities`, sliders other than light sliders, card-mod styles other than the simple ones (see "Simple styles" above), and the full-quality background image of a view
+on types 1 and 2 (they get a light version: one small image, no repeat).
 
 ## Cameras
 
