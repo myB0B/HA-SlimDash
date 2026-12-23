@@ -262,6 +262,33 @@ Advanced styling and scripted options are ignored, and the card is shown with it
 
 Any other card is shown as a readable list of its entities.
 
+#### Simple styles (card_mod / uix)
+
+On any card, a few simple CSS properties written in a `card_mod` or `uix` style (in `ha-card { }`,
+`:host { }` or as bare declarations) are applied to the card, for example:
+
+```yaml
+card_mod:
+  style: |
+    ha-card {
+      font-size: 1.3em;
+      padding: 4px 24px;
+      border-radius: 20px;
+    }
+```
+
+| Property | Effect |
+|---|---|
+| `font-size` | Text size of the card (`px`, `em`, `rem`, `%`; 14 px = 1 em, like in Home Assistant). Only the text changes: the heights of the cards and of the rows stay those of the grid. The card title keeps its own size. |
+| `padding`, `margin` (and the `-top`, `-right`, `-bottom`, `-left` forms) | Inner and outer spacing, in `px`, `em`, `rem` or `%`. |
+| `border-radius` | Rounded corners. |
+| `color` | Text colour (name, `#rrggbb`, `rgb()`, `rgba()`). |
+| `opacity`, `font-weight`, `text-align`, `letter-spacing` | As in CSS. |
+
+Backgrounds and heights keep their own handling (see above). Anything else is ignored, as are
+styles using templates, variables (`var()`), `calc()` or `url()`, which old browsers do not
+understand. The `styles: card:` list of `custom:button-card` is read the same way.
+
 ### Graphs
 
 The aim is to stay close to Home Assistant while staying light on old devices; it is not a pixel for pixel copy.

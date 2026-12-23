@@ -11,6 +11,7 @@ import re
 from datetime import datetime, timedelta
 
 import colorsys
+import fscale
 import i18n
 import icons
 import math
@@ -845,6 +846,7 @@ class Builder:
         self.pending_side = ""  # dots to place to the right of the next tile
         self.in_sic = 0         # > 0 while rendering a stack-in-card
         self.in_stack = 0       # > 0 inside a stack or a grid (free heights)
+        self.zs = set()         # font scales (%) imposed by card_mod / uix in the view
 
     # ---- slots / actions -------------------------------------------------
     def slot(self, deps, fn):
@@ -1197,7 +1199,10 @@ class Builder:
         for i in indices:
             v = views[i]
             try:
+                self.zs = set()
                 body = self.view(v)
+                if self.zs:
+                    body += fscale.css(self.cls, self.zs)
             except Exception:  # a broken view must not block everything
                 log.exception("Error rendering view %s", i)
                 body = '<div class="card"><p>Error rendering this view.</p></div>'
@@ -1324,12 +1329,18 @@ class Builder:
         name = "c_" + re.sub(r"[^a-z0-9]", "_", t.lower())
         fn = getattr(self, name, None)
         try:
-            if fn:
-                return fn(c)
-            return self.c_fallback(c)
+            h = fn(c) if fn else self.c_fallback(c)
         except Exception:
             log.exception("Error rendering card %s", t)
             return self.c_fallback(c)
+        # font-size imposed by card_mod / uix: class zNN (rules added to the view)
+        pct, css = fscale.percent(c), fscale.style(c)
+        if (pct or css) and h:
+            h2 = fscale.mark(h, pct, css)
+            if pct and h2 != h:
+                self.zs.add(pct)
+            h = h2
+        return h
 
     def title(self, c, key="title"):
         t = c.get(key)

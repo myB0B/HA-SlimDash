@@ -3,9 +3,10 @@
 All notable changes to SlimDash. The format follows [Keep a Changelog](https://keepachangelog.com/).
 The detailed development log (measurements, decisions) is in `docs/changelog.md` of the repository.
 
-## 0.8.73 - 0.8.108
+## 0.8.73 - 0.8.109
 
 ### Added
+- Simple styles of a card written in its `card_mod` / `uix` style: `font-size` (text only, heights unchanged), `padding`, `margin`, `border-radius`, `color`, `opacity`, `font-weight`, `text-align`, `letter-spacing`.
 - `custom:mushroom-title-card`: title and subtitle (Jinja templates computed by Home Assistant), with alignment.
 - `GET /api/dashboards`: JSON list of the published dashboards, for apps such as SlimDash Satellite (same access rules as the pages).
 - View background image on types 1 and 2: a light version (one small image, filling the page, no repeat).
