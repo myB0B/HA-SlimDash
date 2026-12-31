@@ -1,4 +1,4 @@
-# SlimDash
+# SlimDash - Happy New Year 2027 !
 
 ![SlimDash][banner]
 

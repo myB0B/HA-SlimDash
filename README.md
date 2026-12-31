@@ -1,4 +1,4 @@
-# HA-SlimDash 0.8.117
+# HA-SlimDash 0.8.117 - Happy New Year 2027 !
 
 ![SlimDash](docs/banner.jpg)
 
