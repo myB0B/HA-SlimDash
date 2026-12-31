@@ -307,7 +307,7 @@ def light_fix(p):
     out = [".tile.rt,.tile.rt.on{background:%(card)s}.tab{color:%(sec)s}.tab.cur{color:%(text)s}"
            ".btn,.btn.cv{color:%(text)s}"
            ".tile .btn.cv,.tile .btn.cm:not(.on){background:rgba(158,158,158,.2)}" % p]      # grey like HA
-    for n, c in sorted(MC.items()):
+    for n, c in sorted(dict(MC, temp="#43a047", hum="#4fc3f7").items()):
         if n in ("primary", "accent"):
             continue
         out.append(".ti.mc-%s{background:%s!important}" % (n, hexc(blend(parse(c), card, 0.2))))
@@ -396,6 +396,10 @@ def css(p, cls):
         ) % d]
         for g, (c, cbg) in sorted(p["groups"].items()):
             out.append(".dc-%s.on .ic{color:%s}.dc-%s.on .ti{background:%s}" % (g, c, g, cbg))
+        # badges in a card (sub-buttons): their own colour, not that of the card around them
+        out.append(".subs .badge .ic{color:%(inact)s}.subs .badge.dc-def .ic{color:%(prim)s}" % d)
+        for g, (c, _) in sorted(p["groups"].items()):
+            out.append(".subs .badge.dc-%s.on .ic{color:%s}" % (g, c))
         return "".join(out) + common + light_fix(p) + fx_css(p, cls)
     out = [(
         ":root{--bg:%(bg)s;--card:%(card)s;--line:%(line)s;--text:%(text)s;"

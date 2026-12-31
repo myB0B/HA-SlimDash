@@ -462,27 +462,10 @@
   }, false);
 
   /* ---- cameras ----
-     Images: new image every data-iv seconds; the loaded image replaces the old one
-     (no second download), paused when the page is hidden or the video is running.
-     Video (Frigate cameras, data-live): go2rtc MSE stream relayed by SlimDash. Default on
-     type 3; &live=1 forces it, &live=0 turns it off. Without MediaSource/H.264: images. */
+     Images: a new image every data-iv ms; the loaded image replaces the old one
+     (no second download), paused when the page is hidden. */
   function hidden() { return document.hidden || document.webkitHidden; }
-  var LIVE = (function () {
-    var m = /[?&]live=([01])/.exec(location.search);
-    return m ? m[1] === '1' : SD.cl === 't3';
-  })();
-  var MSE = window.MediaSource || window.WebKitMediaSource;
-  var CODECS = (function () {
-    var all = ['avc1.640029', 'avc1.64002A', 'avc1.640033', 'avc1.4D001F', 'avc1.4D0029',
-               'avc1.42E01E', 'avc1.42E01F'], ok = [], i;
-    if (!LIVE || !MSE || !MSE.isTypeSupported || !window.WebSocket || !window.URL) { return ''; }
-    for (i = 0; i < all.length; i++) {
-      try { if (MSE.isTypeSupported('video/mp4; codecs="' + all[i] + '"')) { ok.push(all[i]); } } catch (e) {}
-    }
-    return ok.join(',');
-  })();
-  var lives = [];
-  /* &info=1: mode of each camera in brackets after its title (live or refresh) */
+  /* &info=1: actual rate of each camera in brackets after its title */
   var CAMINFO = /[?&]info=1/.test(location.search);
   function camInfo(card) {
     var ct = card.querySelector('.ct'), img = card.querySelector('img.ci'), f;
@@ -496,89 +479,7 @@
       f.insertBefore(ct, f.firstChild);
     }
     if (ct.getAttribute('data-t') === null) { ct.setAttribute('data-t', ct.textContent); }
-    ct.textContent = ct.getAttribute('data-t') + ' (' + (card.getAttribute('data-on') ? 'live' :
-      (card.getAttribute('data-fps') || '…') + ' fps') + ')';
-  }
-
-  function camLive(card, eid) {
-    var ws, v, ms, sb, q = [], on = false, retry = null, last = 0, dog = null;
-    var url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + SD.base +
-              'live?e=' + encodeURIComponent(eid) + (SD.key ? '&k=' + encodeURIComponent(SD.key) : '');
-    function stop(again) {
-      if (retry) { clearTimeout(retry); retry = null; }
-      if (on) {
-        on = false;
-        clearInterval(dog);
-        if (ws) { ws.onclose = ws.onmessage = ws.onerror = null; try { ws.close(); } catch (e) {} }
-        if (v) {
-          if (v.parentNode) { v.parentNode.removeChild(v); }
-          try { v.removeAttribute('src'); v.load(); } catch (e) {}
-        }
-        ws = v = ms = sb = null; q = [];
-        card.removeAttribute('data-on');
-        camInfo(card);
-      }
-      if (again && !hidden()) { retry = setTimeout(start, 30000); }
-    }
-    function feed() {
-      if (!sb || sb.updating || !q.length) { return; }
-      try {
-        var b = sb.buffered;
-        if (b.length && v.currentTime - b.start(0) > 30) { sb.remove(b.start(0), v.currentTime - 10); return; }
-        sb.appendBuffer(q.shift());
-      } catch (e) { stop(true); }
-    }
-    function near() {   /* stay as close as possible to live */
-      var b = sb && sb.buffered;
-      if (b && b.length && b.end(b.length - 1) - v.currentTime > 3) { v.currentTime = b.end(b.length - 1) - 0.5; }
-    }
-    function start() {
-      retry = null;
-      if (on || hidden()) { return; }
-      on = true;
-      last = new Date().getTime();
-      v = document.createElement('video');
-      v.className = 'cv';
-      v.muted = true;
-      v.autoplay = true;
-      v.setAttribute('muted', '');
-      v.setAttribute('playsinline', '');
-      v.addEventListener('playing', function () {
-        if (v) { v.className = 'cv on'; card.setAttribute('data-on', 'live'); camInfo(card); }
-      }, false);
-      ms = new MSE();
-      ms.addEventListener('sourceopen', function () {
-        if (!on) { return; }
-        ws = new WebSocket(url);
-        ws.binaryType = 'arraybuffer';
-        ws.onopen = function () { ws.send(JSON.stringify({type: 'mse', value: CODECS})); };
-        ws.onmessage = function (e) {
-          last = new Date().getTime();
-          if (typeof e.data === 'string') {
-            var m;
-            try { m = JSON.parse(e.data); } catch (x) { return; }
-            if (m.type === 'mse') {
-              try {
-                sb = ms.addSourceBuffer(m.value);
-                sb.mode = 'segments';
-                sb.addEventListener('updateend', function () { near(); feed(); }, false);
-              } catch (x) { stop(true); }
-            } else if (m.type === 'error') { stop(true); }
-            return;
-          }
-          if (q.length > 30) { q = []; }
-          q.push(e.data);
-          feed();
-        };
-        ws.onclose = ws.onerror = function () { stop(true); };
-      }, false);
-      v.src = URL.createObjectURL(ms);
-      card.insertBefore(v, card.querySelector('.cf'));
-      /* nothing for 20 s: fall back to images and retry later */
-      dog = setInterval(function () { if (new Date().getTime() - last > 20000) { stop(true); } }, 5000);
-    }
-    lives.push({start: start, stop: stop});
-    start();
+    ct.textContent = ct.getAttribute('data-t') + ' (' + (card.getAttribute('data-fps') || '…') + ' fps)';
   }
 
   /* An image is only requested once the previous one is displayed, at most every
@@ -587,19 +488,11 @@
      displayed until the new one arrives. No preload image: each extra decoded image
      (about 0.9 MB) makes the old WebKit memory grow until it crashes. */
   function now() { return new Date().getTime(); }
-  /* Ceiling: 1 image/s on type 1 (beyond that, old WebKit saturates its memory and crashes),
-     3 on type 2 (iPad Air iOS 12: handles 5 but gets hot).
-     &fps=N in the address: trying another ceiling (Frigate cameras only). */
-  var FPS = (function () {
-    var m = /[?&]fps=(\d+(?:[.,]\d+)?)/.exec(location.search);
-    return m ? parseFloat(m[1].replace(',', '.')) : ({t1: 1, t2: 3}[SD.cl] || 0);
-  })();
   function camLoop(img) {
     var iv = parseInt(img.getAttribute('data-iv'), 10) || 1000;
-    if (FPS > 0 && img.getAttribute('data-live')) { iv = Math.max(iv, Math.round(1000 / FPS)); }
     var base = img.getAttribute('src'), card = img.parentNode, seen = [], flip = 0;
     function next() {
-      if (hidden() || card.getAttribute('data-on')) { seen = []; setTimeout(next, Math.max(iv, 1000)); return; }
+      if (hidden()) { seen = []; setTimeout(next, Math.max(iv, 1000)); return; }
       var t0 = now();
       img.onload = function () {
         var t = now();
@@ -621,19 +514,11 @@
     }
     setTimeout(next, iv);
     camInfo(card);
-    if (img.getAttribute('data-live') && CODECS) { camLive(card, img.getAttribute('data-live')); }
   }
   var cams = document.querySelectorAll('img.ci');
   (function () {
     for (var i = 0; i < cams.length; i++) { camLoop(cams[i]); }
   })();
-  if (lives.length) {
-    document.addEventListener('visibilitychange', function () {
-      for (var i = 0; i < lives.length; i++) {
-        if (hidden()) { lives[i].stop(false); } else { lives[i].start(); }
-      }
-    }, false);
-  }
 
   /* Some Android 4.4 browsers ignore calc(): the "50 % - 8 px" widths of the cards
      and horizontal rows then fall back to approximate percentages. They are set in px. */
@@ -643,15 +528,17 @@
     if (!t.style.width) { t.style.width = 'calc(10px + 1px)'; }
     return !t.style.width;
   })();
-  var FR = { w3: 0.25, w4: 1 / 3, w6: 0.5, w9: 0.75 };
+  var FR = { w3: 0.25, w4: 1 / 3, w6: 0.5, w9: 0.75, w12: 1 };
   function fixWidths() {
-    var s = document.querySelectorAll('.sect'), i, j, c, k, m, W;
+    var s = document.querySelectorAll('.sect'), i, j, c, k, m, W, wide, main = document.getElementById('main');
     for (i = 0; i < s.length; i++) {
       W = s[i].clientWidth;
       c = s[i].children;
+      /* section spanning columns, two columns wide: 24 columns, a card of 12 takes half */
+      wide = /(^| )sp[234]( |$)/.test(s[i].className) && /(^| )cols2( |$)/.test(main.className) && window.innerWidth >= 684;
       for (j = 0; j < c.length; j++) {
-        m = / (w[3469])( |$)/.exec(' ' + c[j].className);
-        if (m) { c[j].style.width = Math.floor(W * FR[m[1]] - 8) + 'px'; }
+        m = / (w(?:3|4|6|9|12))( |$)/.exec(' ' + c[j].className);
+        if (m && (m[1] !== 'w12' || wide) && !/ wfull( |$)/.test(' ' + c[j].className)) { c[j].style.width = Math.floor(W * FR[m[1]] * (wide ? 0.5 : 1) - 8) + 'px'; }
       }
     }
     var h = document.querySelectorAll('.hs');

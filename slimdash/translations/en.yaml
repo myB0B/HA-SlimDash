@@ -60,12 +60,5 @@ configuration:
     description: >-
       Optional. If set, open pages with http://IP:8099/name?k=YOUR_KEY (then remembered
       in a cookie).
-  frigate_url:
-    name: Frigate address (optional)
-    description: >-
-      Leave empty: SlimDash uses the address of the Home Assistant Frigate integration
-      (add-on, LXC or VM). Fill it only to override it, e.g. http://192.168.1.20:5000
-      (port 5000, internal API without authentication). Without Frigate, cameras go through
-      Home Assistant (one image per second).
 network:
   8099/tcp: SlimDash page

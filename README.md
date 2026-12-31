@@ -1,4 +1,4 @@
-# HA-SlimDash 0.8.109
+# HA-SlimDash 0.8.117
 
 ![SlimDash](docs/banner.jpg)
 
@@ -50,8 +50,7 @@ Changes by version: [CHANGELOG.md](CHANGELOG.md).
   (optimistic update).
 - Automatic reconnection to Home Assistant (restart, outage); the page reloads by itself when
   the dashboard changes.
-- Cameras: images from Home Assistant, or straight from Frigate when its integration is
-  installed (images at the detection rate, live video relayed for recent browsers).
+- Cameras: Home Assistant camera entities, as images refreshed every second.
 - Access limited by subnets, with an optional access key.
 
 ## Rendering types
@@ -108,7 +107,7 @@ type detected).
 | Path | Content |
 |---|---|
 | `slimdash/` | The app: `config.yaml`, `Dockerfile`, translations, store description and documentation. |
-| `slimdash/app/slimdash.py` | Server: options, Home Assistant connection, routes, cameras, Frigate. |
+| `slimdash/app/slimdash.py` | Server: options, Home Assistant connection, routes, cameras. |
 | `slimdash/app/render.py` | Lovelace → HTML rendering of each card. |
 | `slimdash/app/theme.py` | Home Assistant themes → CSS. |
 | `slimdash/app/static/` | `s.css` (all types), `c-t2.css`, `c-t3.css`, `s.js` (ES5). |
@@ -120,11 +119,10 @@ type detected).
 
 Requirements: Python 3 with `aiohttp`.
 
-Start the fake Home Assistant (port 8124; `MOCK_FIXTURE` = Lovelace config to serve,
-`MOCK_FRIGATE` = Frigate `host:port` to announce, empty = no Frigate):
+Start the fake Home Assistant (port 8124; `MOCK_FIXTURE` = Lovelace config to serve):
 
 ```bash
-MOCK_FRIGATE= python dev/mock_ha.py
+python dev/mock_ha.py
 ```
 
 Then, in another terminal, start SlimDash against it:

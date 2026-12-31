@@ -80,6 +80,13 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
   #main.cols2 > .badges, #main.cols2 > .hd, #main.cols2 > .card { clear: both; }
   /* section spanning several columns (column_span): full width, under the two columns */
   #main.cols2 .sect.sp2, #main.cols2 .sect.sp3, #main.cols2 .sect.sp4 { float: none; clear: both; width: auto; }
+  /* its grid has 24 columns (two sections wide): a card of 12 columns takes half of it, and so on */
+  #main.cols2 .sect[class*="sp"] > .w3 { width: 11%; width: -webkit-calc(12.5% - 8px); width: calc(12.5% - 8px); }
+  #main.cols2 .sect[class*="sp"] > .w4 { width: 15%; width: -webkit-calc(16.667% - 8px); width: calc(16.667% - 8px); }
+  #main.cols2 .sect[class*="sp"] > .w6 { width: 23%; width: -webkit-calc(25% - 8px); width: calc(25% - 8px); }
+  #main.cols2 .sect[class*="sp"] > .w9 { width: 36%; width: -webkit-calc(37.5% - 8px); width: calc(37.5% - 8px); }
+  #main.cols2 .sect[class*="sp"] > .card.wfull { display: block; width: auto; }
+  #main.cols2 .sect[class*="sp"] > .w12 { display: inline-block; vertical-align: top; width: 48%; width: -webkit-calc(50% - 8px); width: calc(50% - 8px); }
 }
 .sect { margin-right: -8px; }
 .sect > * { margin-right: 8px; }
@@ -184,6 +191,11 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 .ti.mc-primary { background: #123446 !important; }
 .mc-accent .ic { color: #ff9800 !important; }
 .ti.mc-accent { background: #3d2c12 !important; }
+/* temperature and humidity without a colour of their own: the colours of the curves (TYPE_COLORS) */
+.mc-temp .ic { color: #43a047 !important; }
+.ti.mc-temp { background: #1a331c !important; }
+.mc-hum .ic { color: #4fc3f7 !important; }
+.ti.mc-hum { background: #1c3a47 !important; }
 .mc-red .ic { color: #f44336 !important; }
 .ti.mc-red { background: #3d1c1a !important; }
 .mc-pink .ic { color: #e91e63 !important; }
@@ -451,14 +463,12 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 /* ===== Clock, markdown, cameras ===== */
 .clock { text-align: center; }
 .md ul { margin: 4px 0; padding-left: 22px; }
-.cam { position: relative; padding: 0; overflow: hidden; background: #000; min-height: 120px; }
+.cam { position: relative; padding: 0; overflow: hidden; background: #000; min-height: 72px; }
 .cam .ci { display: block; width: 100%; height: auto; }
 /* picture card: full-width image; imposed height -> background image covering the card */
 .card.pic { position: relative; padding: 0; overflow: hidden; }
 .pic .pi { display: block; width: 100%; height: auto; }
 .pic .pb { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-repeat: no-repeat; background-position: center; -webkit-background-size: cover; background-size: cover; }
-.cam .cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #000; visibility: hidden; }
-.cam .cv.on { visibility: visible; }
 .cam .ct { position: absolute; left: 0; top: 0; padding: 6px 10px; font-size: 14px; background: rgba(0, 0, 0, .5); color: #fff; }
 .cam .co { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; text-align: right; background: rgba(0, 0, 0, .55); }
 .cam .badge { background: transparent; margin: 0 2px; }
@@ -558,5 +568,5 @@ a.dl { color: #eee; text-decoration: none; font-size: 22px; padding: 16px; }
 .cmb.cmv{padding:0;font-size:14px}
 .cmb .btn.cm .ic{width:22px;height:22px;margin:0 auto;color:inherit}
 .cmb.cmv .btn{display:block;width:auto;margin:4px 0;padding:10px 16px;text-align:left}
-/* SlimDash Satellite (zoom through the viewport): no width limit, the content fills the view at any zoom */
-.k-sat #main, .k-sat #main.cols2 { max-width: none; }
+/* SlimDash Satellite zooms through the viewport: like a browser, the content keeps its width limit (512 px for one
+   column, 1044 px for two), so a smaller zoom makes the cards smaller (cameras too) instead of stretching the columns. */

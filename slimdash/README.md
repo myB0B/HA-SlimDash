@@ -56,8 +56,7 @@ updated live, that keeps the layout of your original dashboard.
   set the thermostat (dial, modes, fan), change values, switch views.
 - **Three rendering types**, chosen automatically from the browser: type 1 for the oldest
   devices (Android 4.4, iOS 7–9), type 2 for 2016–2019 browsers, type 3 for recent ones.
-- **Cameras**: snapshots refreshed every second, faster with Frigate, live video on recent
-  devices.
+- **Cameras**: Home Assistant camera entities, as snapshots refreshed every second.
 - **Popular custom cards**: Mushroom, Bubble Card, button-card, stack-in-card, digital
   clock, Météo-France and more. Their main options are supported, not all of them: the aim is
   to stay simple and light, so advanced styling and scripted options are left out.

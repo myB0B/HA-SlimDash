@@ -519,7 +519,8 @@ _SOLAR = re.compile(r"solar|solaire|photovolt|\bpv\b|_pv_|_pv$|^pv_|panneau|ondu
 MUSHROOM_COLORS = {"red", "pink", "purple", "deep-purple", "indigo", "blue", "light-blue",
                    "cyan", "teal", "green", "light-green", "lime", "yellow", "amber",
                    "orange", "deep-orange", "brown", "grey", "blue-grey", "black", "white",
-                   "disabled", "primary", "accent"}
+                   "disabled", "primary", "accent",
+                   "temp", "hum"}   # temperature, humidity: see Builder.kind_class
 # Entities without an on/off state: the colour of a card (colour option) always applies.
 STATELESS = {"button", "input_button", "scene", "script", "event"}
 SAFE_COLOR = re.compile(r"^(#[0-9a-fA-F]{3,8}|rgba?\([0-9\s.,%]+\)|[a-zA-Z]{3,20})$")
@@ -876,6 +877,11 @@ class Builder:
             return TYPE_COLORS["pressure"]
         return None
 
+    def kind_class(self, eid):
+        """Icon colour class of a temperature (green) or a humidity (blue), or ""."""
+        return {TYPE_COLORS["temperature"]: "mc-temp",
+                TYPE_COLORS["humidity"]: "mc-hum"}.get(self.kind_color(eid), "")
+
     def series_color(self, eid, color, i, fallback=None):
         """Colour of a curve: that of the card, otherwise that of the type, otherwise the palette."""
         if color and (color in SERIES_COLORS or color == self.accent()):
@@ -1170,22 +1176,17 @@ class Builder:
         sid = self.slot([dep + k[0] for k in keys], fn)
         return '<div id="%s" class="%s">%s</div>' % (sid, cls, fn()[0])
 
-    def camera(self, eid, title="", overlay=""):
-        # 360 px high image. data-iv: target interval in ms. Frigate: at the pace of its
-        # detection (5 fps usually); the device slows down by itself if it cannot keep up (s.js).
-        # HA: 1 image/s. Live video for the Frigate cameras if the browser can.
+    def camera(self, eid, title="", overlay="", c=None):
+        # 360 px high image of a Home Assistant camera entity, 1 image/s (data-iv: interval in ms;
+        # the device slows down by itself if it cannot keep up, see s.js).
         self.cams.add(eid)
         src = "/%s/cam?e=%s" % (E(self.store.name), E(eid))
-        iv, live = 1000, ""
-        fc = (self.store.reg.get(eid) or {}).get("fc") if self.store.frigate else None
-        if fc:
-            iv = max(100, int(1000 / max(1, self.store.frigate_fps.get(fc) or 5)))
-            live = ' data-live="%s"' % E(eid)
         foot = ""
         if title or overlay:
             foot = '<div class="cf"><span class="ct">%s</span>%s</div>' % (E(title or ""), overlay)
-        return ('<div class="card cam" data-cn="%s"><img class="ci" src="%s" data-iv="%d"%s alt="">%s</div>'
-                % (E(entity_name(self.st(eid), eid)), src, iv, live, foot))
+        cols = self.size(c, 12, None)[0] if isinstance(c, dict) else 12    # width like HA (grid_options.columns)
+        return ('<div class="card cam w%d" data-cn="%s"><img class="ci" src="%s" data-iv="1000" alt="">%s</div>'
+                % (cols, E(entity_name(self.st(eid), eid)), src, foot))
 
     # ---- vues ------------------------------------------------------------
     def build(self, config, indices=None):
@@ -1333,6 +1334,11 @@ class Builder:
         except Exception:
             log.exception("Error rendering card %s", t)
             return self.c_fallback(c)
+        # grid_options.columns: full = the whole width of the section (also when it spans several columns,
+        # where 12 columns are only half of it): class wfull on the card
+        go = c.get("grid_options") if isinstance(c.get("grid_options"), dict) else {}
+        if h and go.get("columns") == "full":
+            h = re.sub(r'^(<[a-zA-Z]+\s[^>]*?class="[^"]*\bw12\b[^"]*)"', r'\1 wfull"', h, count=1)
         # font-size imposed by card_mod / uix: class zNN (rules added to the view)
         pct, css = fscale.percent(c), fscale.style(c)
         if (pct or css) and h:
@@ -2829,18 +2835,19 @@ class Builder:
         if not cam:
             return self.c_fallback(c)
         title = c.get("title") if isinstance(c.get("title"), str) else ""
-        return self.camera(cam, title, self.overlay(c.get("entities")))
+        return self.camera(cam, title, self.overlay(c.get("entities")), c)
 
     def c_picture_entity(self, c):
         eid = c.get("entity")
-        cam = c.get("camera_image") or (eid if domain_of(eid) == "camera" else None)
+        # like Home Assistant: the entity wins when it is a camera, camera_image otherwise
+        cam = eid if domain_of(eid) == "camera" else c.get("camera_image")
         if not cam:
             return self.c_fallback(c)
         title = self.nm(eid, c.get("name")) if c.get("show_name", True) else ""
         state = ""
         if eid and c.get("show_state", True):
             state = '<span class="co">%s</span>' % self.text_slot(eid)
-        return self.camera(cam, title, state)
+        return self.camera(cam, title, state, c)
 
     # ---- picture card (fixed image) ---------------------------------------
     def img_source(self, image):
@@ -2894,20 +2901,29 @@ class Builder:
             cols, attrs, ' style="%s"' % style if style else "", body)
 
     def first_camera(self, c):
+        """Camera entity of a camera card: its own `entity` or `camera_entity`, then the first
+        camera of `cameras:` / `streams:` (advanced-camera-card, webrtc-camera), then any camera cited."""
+        for k in ("entity", "camera_entity", "url"):    # webrtc-camera: `url: camera.xxx` also names an entity
+            if domain_of(c.get(k)) == "camera":
+                return c[k]
+        for k in ("cameras", "streams"):
+            for v in (c.get(k) or []):
+                if isinstance(v, dict):
+                    for kk in ("camera_entity", "entity", "url"):
+                        if domain_of(v.get(kk)) == "camera":
+                            return v[kk]
+                elif domain_of(v) == "camera":      # streams: [camera.xxx]
+                    return v
         cams = sorted(e for e in collect_entities(c) if domain_of(e) == "camera")
-        if not cams:
-            for v in (c.get("cameras") or []):
-                if isinstance(v, dict) and domain_of(v.get("camera_entity")) == "camera":
-                    return v["camera_entity"]
         return cams[0] if cams else None
 
     def c_custom_advanced_camera_card(self, c):
         cam = self.first_camera(c)
-        return self.camera(cam) if cam else ""
+        return self.camera(cam, c=c) if cam else ""
 
     def c_custom_webrtc_camera(self, c):
         cam = self.first_camera(c)
-        return self.camera(cam) if cam else ""
+        return self.camera(cam, c=c) if cam else ""
 
     # ---- translated custom cards ---------------------------------------
     def c_custom_button_card(self, c):
@@ -3051,7 +3067,8 @@ class Builder:
                 ic = self.ent_icon(se, s.get("icon")) if s.get("show_icon", True) is not False else ""
                 if not txt and not ic:
                     continue
-                chips.append(self.box_open("badge %s%s" % ("" if txt else "io ", self.dc(se, s.get("icon"))),
+                chips.append(self.box_open(" ".join(x for x in (
+                    "badge", "" if txt else "io", self.dc(se, s.get("icon")), self.kind_class(se)) if x),
                                            se, None, tag="span")
                              + ic + txt + "</span>")
         # Values on the right, on the same line as the name (like bubble-card).
@@ -3062,6 +3079,7 @@ class Builder:
         cols, rows = self.size(c, 12 if chips else 6, 1)
         return self.tile_html(eid, E(self.nm(eid, c.get("name"))), state, act,
                               cfg_icon=c.get("icon"), side=side, cols=cols, rows=rows,
+                              icon_color=self.kind_class(eid)[3:] or None,
                               base_extra=" tb" if chips else "")
 
     # Custom card "custom:digital-clock": local clock (JS).
@@ -3090,7 +3108,7 @@ class Builder:
         """Unknown/custom card: readable list of the entities found."""
         cam = self.first_camera(c)
         if cam:
-            return self.camera(cam)
+            return self.camera(cam, c=c)
         title = (c.get("title") or c.get("name") or c.get("card_header")
                  or c.get("header") or "")
         if not isinstance(title, str) or "[[[" in title or has_tpl(title):

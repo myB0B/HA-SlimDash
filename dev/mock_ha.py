@@ -165,13 +165,8 @@ async def ws_handler(request):
                                for e in d["statistic_ids"]})
             elif t == "config/entity_registry/get_entries":
                 await ok(mid, {e: dict({"device_id": None, "area_id": None, "name": None, "original_name": None,
-                                        "options": {"sensor": {"suggested_display_precision": 0}} if "linky" in e else {}},
-                                       **FRIGATE_REG.get(e, {}))
+                                        "options": {"sensor": {"suggested_display_precision": 0}} if "linky" in e else {}})
                                for e in d["entity_ids"]})
-            elif t == "config_entries/get":
-                # intégration Frigate : le titre de l'entrée donne host:port (MOCK_FRIGATE, vide = absente)
-                fr = os.environ.get("MOCK_FRIGATE", "192.168.1.10:5000")
-                await ok(mid, [{"domain": "frigate", "state": "loaded", "title": fr}] if fr else [])
             elif t in ("config/device_registry/list", "config/area_registry/list"):
                 await ok(mid, [])
             elif t == "frontend/get_themes":
@@ -245,10 +240,6 @@ async def ws_handler(request):
     finally:
         tick.cancel()
     return ws
-
-
-FRIGATE_REG = {"camera.%s" % k: {"platform": "frigate", "unique_id": "01MOCK:camera:" + v}
-               for k, v in (("portail", "Portail"), ("facade", "Facade"), ("jardin", "Jardin"))}
 
 
 async def camera(request):

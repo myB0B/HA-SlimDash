@@ -21,6 +21,18 @@
   #main.cols2 .sect.sp3 { grid-column: span 3; }
 }
 .sect > * { grid-column: 1 / -1; margin-right: 0; }
+/* section spanning columns: 12 columns for each column spanned (24 over two, 36 over three); the
+   cards keep their number of columns (w3 = 3, w6 = 6...), a card of 12 takes half of 24 */
+@media (min-width: 684px) {
+  #main.cols2 .sect.sp2, #main.cols2 .sect.sp3, #main.cols2 .sect.sp4 { grid-template-columns: repeat(24, minmax(0, 1fr)); }
+  #main.cols2 .sect[class*="sp"] > .card.w3, #main.cols2 .sect[class*="sp"] > .card.w4, #main.cols2 .sect[class*="sp"] > .card.w6,
+  #main.cols2 .sect[class*="sp"] > .card.w9 { width: auto; }   /* the grid gives the width (types 1 and 2 use percentages) */
+  #main.cols2 .sect[class*="sp"] > .card.wfull { grid-column: 1 / -1; width: auto; }
+  #main.cols2 .sect.sp2 > .w12, #main.cols2 .sect.sp3 > .w12, #main.cols2 .sect.sp4 > .w12 { grid-column: span 12; width: auto; }
+}
+@media (min-width: 1216px) {
+  #main.cols2 .sect.sp3 { grid-template-columns: repeat(36, minmax(0, 1fr)); }
+}
 .hs, .sect > .hs { gap: 0; width: auto; margin: 0 -4px; }
 /* equal columns whatever the padding of the cards (a flex basis of 0 does not count it) */
 .hs, .sect > .hs, .hs > .hs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }

@@ -28,11 +28,11 @@ import icons
 import render
 import theme
 
-VERSION = "0.8.109"
+VERSION = "0.8.117"
 HERE = os.path.dirname(os.path.abspath(__file__))
 log = logging.getLogger("slimdash")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
-RESERVED = {"static", "debug", "diag", "u", "a", "cam", "live"}
+RESERVED = {"static", "debug", "diag", "u", "a", "cam"}
 LONGPOLL = 25  # max duration (s) of a pending update request
 
 
@@ -130,7 +130,6 @@ def load_options():
         "dashboards": [],
         "allowed_networks": ["192.168.0.0/16", "10.0.0.0/8"],
         "access_key": "",
-        "frigate_url": "",
         "log_level": "info",
         "theme": "",
         "port": 8099,
@@ -219,8 +218,6 @@ class Hub:
         self.default_theme = ""                 # HA default theme
         self.palettes = {}                      # (theme, light/dark) -> colours
         self.theme_names = []                   # themes declared in HA
-        self.frigate = ""                       # reachable Frigate URL ("": cameras through HA)
-        self.frigate_fps = {}                   # Frigate camera -> frames/s of its detection
         self.look = ""                          # theme + labels signature
         self.connected = False
         self.version = 1
@@ -381,14 +378,6 @@ class Dash:
     def palette(self):
         v = self.views[0] if self.views else None   # graphs, lamps: 1st view
         return self.hub.palette_for(self, v)
-
-    @property
-    def frigate(self):
-        return self.hub.frigate
-
-    @property
-    def frigate_fps(self):
-        return self.hub.frigate_fps
 
     @property
     def cv(self):
@@ -667,7 +656,6 @@ class HAClient:
                      dash.spec["label"], len(dash._new_indices), len(ents))
         entities = sorted(all_entities)
         hub.reg = await self.load_registry(entities, selected_all)
-        await self.load_frigate()
         await self.load_look()
         reg_json = json.dumps([hub.reg, hub.look], sort_keys=True)
 
@@ -742,50 +730,6 @@ class HAClient:
                                  self._themes_updated)
         except Exception as e:
             log.warning("Cannot follow theme changes: %s", e)
-
-    async def load_frigate(self):
-        """Frigate address: frigate_url option, otherwise that of the HA Frigate integration
-        (title of its entry, e.g. "ccab4aaf-frigate:5000"); checked with /api/version."""
-        hub = self.hub
-        cands = []
-        if hub.opts.get("frigate_url"):
-            cands.append(str(hub.opts["frigate_url"]).strip())
-        else:
-            try:
-                for e in await self.send({"type": "config_entries/get", "domain": "frigate"}) or []:
-                    if e.get("domain") == "frigate" and e.get("state") == "loaded" and e.get("title"):
-                        cands.append(e["title"])
-            except Exception as e:
-                log.debug("Frigate entries unreadable: %s", e)
-        found = ""
-        for u in cands:
-            u = u.rstrip("/")
-            if not re.match(r"^https?://", u):
-                u = "http://" + u
-            try:
-                async with ClientSession() as sess, sess.get(u + "/api/version", timeout=4) as r:
-                    if r.status == 200:
-                        found = u
-                        log.info("Frigate %s : %s", (await r.text()).strip(), u)
-                        break
-                    log.warning("Frigate %s: response %d (port 5000 expected)", u, r.status)
-            except Exception as e:
-                log.warning("Frigate %s injoignable : %s", u, e)
-        if not found:
-            log.info("No Frigate: cameras through Home Assistant")
-        fps = {}
-        if found:   # latest.jpg changes at the pace of the detection: no point asking faster
-            try:
-                async with ClientSession() as sess, sess.get(found + "/api/config", timeout=6) as r:
-                    for n, c in ((await r.json()).get("cameras") or {}).items():
-                        fps[n] = (c.get("detect") or {}).get("fps") or 5
-            except Exception as e:
-                log.debug("Configuration Frigate illisible : %s", e)
-        hub.frigate = found
-        hub.frigate_fps = fps
-        n = sum(1 for v in hub.reg.values() if v.get("fc"))
-        if found and n:
-            log.info("%d camera(s) served by Frigate", n)
 
     async def load_look(self):
         """Theme colours and state labels of Home Assistant."""
@@ -1017,10 +961,6 @@ class HAClient:
                 dp = sopts.get("suggested_display_precision")
             if dp is not None:
                 info["dp"] = dp
-            # camera of the Frigate integration: unique_id "<entry>:camera:<Frigate name>"
-            m = re.search(r":camera:([^:]+)$", str(ent.get("unique_id") or ""))
-            if ent.get("platform") == "frigate" and m:
-                info["fc"] = m.group(1)
             fav = ((ent.get("options") or {}).get("light") or {}).get("favorite_colors")
             if isinstance(fav, list):
                 info["fav"] = fav
@@ -1468,53 +1408,11 @@ async def h_action(req):
     return web.json_response({"ok": 1})
 
 
-async def h_live(req):
-    """Live video of a Frigate camera: relay of the go2rtc MSE websocket
-    (Frigate /live/mse/api/ws). The browser only talks to SlimDash."""
-    hub = req.app["hub"]
-    dash = get_dash(req)
-    eid = req.query.get("e", "")
-    fc = (hub.reg.get(eid) or {}).get("fc") if hub.frigate else None
-    if not fc or eid not in dash.cams():
-        raise web.HTTPNotFound()
-    ws = web.WebSocketResponse(heartbeat=30, max_msg_size=0)
-    await ws.prepare(req)
-    url = re.sub(r"^http", "ws", hub.frigate) + "/live/mse/api/ws?src=" + quote(fc)
-    try:
-        async with req.app["http"].ws_connect(url, timeout=10, max_msg_size=0) as up:
-            async def down():
-                async for m in up:
-                    if m.type == WSMsgType.BINARY:
-                        await ws.send_bytes(m.data)
-                    elif m.type == WSMsgType.TEXT:
-                        await ws.send_str(m.data)
-                    else:
-                        break
-
-            async def upw():
-                async for m in ws:
-                    if m.type == WSMsgType.TEXT:
-                        await up.send_str(m.data)
-                    else:
-                        break
-            tasks = [asyncio.ensure_future(down()), asyncio.ensure_future(upw())]
-            _, pend = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-            for t in pend:
-                t.cancel()
-    except Exception as e:
-        log.debug("Live %s interrompu : %s", eid, e)
-    await ws.close()
-    return ws
-
-
 async def h_debug(req):
     hub = req.app["hub"]
     return web.json_response({
         "version": VERSION, "connected": hub.connected, "entities": len(hub.states),
         "templates": len(hub.tpl), "graphs": len(hub.hist),
-        "frigate": hub.frigate or None,
-        "frigate_cameras": {e: "%s (%s i/s)" % (v["fc"], hub.frigate_fps.get(v["fc"], 5))
-                            for e, v in hub.reg.items() if v.get("fc")},
         "dashboards": {d.name: {
             "source": d.spec["label"], "error": d.error, "cv": d.cv, "tabs": d.tab_indices,
             "views": [{"path": v["path"], "title": v["title"]} for v in d.views],
@@ -1526,8 +1424,8 @@ async def h_debug(req):
 
 
 async def h_cam(req):
-    """Image of a dashboard camera 360 px high, through Frigate or otherwise HA,
-    shared between devices: kept 0.15 s (Frigate) or 0.8 s (HA)."""
+    """Image of a dashboard camera entity, 360 px high, from HA,
+    shared between devices: kept 0.8 s."""
     hub = req.app["hub"]
     dash = get_dash(req)
     eid = req.query.get("e", "")
@@ -1535,12 +1433,9 @@ async def h_cam(req):
         raise web.HTTPNotFound()
     cache = req.app["camcache"]
     key = eid
-    fc = (hub.reg.get(eid) or {}).get("fc") if hub.frigate else None
-    if fc:
-        url, hdr, ttl = "%s/api/%s/latest.jpg?h=360" % (hub.frigate, quote(fc)), {}, 0.15
-    else:       # HA only shrinks if width AND height are given (640x360 in 16:9)
-        url = "%s/camera_proxy/%s?width=640&height=360" % (hub.opts["api_url"], eid)
-        hdr, ttl = {"Authorization": "Bearer " + hub.opts["token"]}, 0.8
+    # HA only shrinks if width AND height are given (640x360 in 16:9)
+    url = "%s/camera_proxy/%s?width=640&height=360" % (hub.opts["api_url"], eid)
+    hdr, ttl = {"Authorization": "Bearer " + hub.opts["token"]}, 0.8
     lock = req.app["camlocks"].setdefault(key, asyncio.Lock())
     async with lock:
         ent = cache.get(key)
@@ -1746,7 +1641,6 @@ def main():
     app.router.add_get("/{name}/u", h_updates)
     app.router.add_get("/{name}/cam", h_cam)
     app.router.add_get("/{name}/img", h_img)
-    app.router.add_get("/{name}/live", h_live)
     app.router.add_post("/{name}/a", h_action)
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)

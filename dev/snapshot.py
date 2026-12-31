@@ -92,7 +92,7 @@ async def measure(views):
     browser = next((b for b in BROWSERS if os.path.exists(b)), None)
     if not browser:
         raise SystemExit("Edge ou Chrome introuvable")
-    env = dict(os.environ, MOCK_FIXTURE=fixture, MOCK_PORT=str(MOCK_PORT), MOCK_FIXED="1", MOCK_FRIGATE="",
+    env = dict(os.environ, MOCK_FIXTURE=fixture, MOCK_PORT=str(MOCK_PORT), MOCK_FIXED="1",
                HA_URL="http://127.0.0.1:%d" % MOCK_PORT, HA_TOKEN="x",
                SLIMDASH_OPTIONS=options, SLIMDASH_PORT=str(SD_PORT))
     quiet = dict(stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

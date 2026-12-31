@@ -3,7 +3,7 @@
 All notable changes to SlimDash. The format follows [Keep a Changelog](https://keepachangelog.com/).
 The detailed development log (measurements, decisions) is in `docs/changelog.md` of the repository.
 
-## 0.8.73 - 0.8.109
+## 0.8.73 - 0.8.117
 
 ### Added
 - Simple styles of a card written in its `card_mod` / `uix` style: `font-size` (text only, heights unchanged), `padding`, `margin`, `border-radius`, `color`, `opacity`, `font-weight`, `text-align`, `letter-spacing`.
@@ -27,6 +27,12 @@ The detailed development log (measurements, decisions) is in `docs/changelog.md`
   positions buttons), in the colour of the tile; the stop button is hidden when the cover cannot stop.
 
 ### Fixed
+- Card set to full width (`grid_options: columns: full`) in a section spanning several columns: it takes the whole width of the section, not half of it (bubble-card on the Redmi A9 view).
+- Small camera cards (e.g. four in a grid on an iPad in portrait): no black band under the image any more.
+- Sections spanning several columns (`column_span`): the cards are placed like in Home Assistant, whose grid then has 12 columns per column spanned (two camera cards of 12 columns sit side by side in a section of two columns). Camera cards also follow `grid_options.columns`.
+- Camera cards: `picture-entity` shows its own camera entity, like Home Assistant, instead of an old `camera_image` left in the card (several cards showed the same camera). `custom:webrtc-camera` and `custom:advanced-camera-card` use the same rule: the card's own entity first. `custom:webrtc-camera` also accepts `url: camera.xxx`.
+- `custom:bubble-card`: same icon colours on types 1, 2 and 3. Temperatures are green and humidities blue; on type 1,
+  the sub-buttons took the colour of the card.
 - `custom:digital-clock` now follows `grid_options.rows` (exact height), so columns of a view end at the same height.
 - Icon-only buttons (`custom:button-card`, `custom:mushroom-template-card` with an icon and a tap action but no text) are no longer dropped.
 - Cover position slider inverted like the new Home Assistant one: the bar shows the closed part (empty when open).
@@ -60,6 +66,8 @@ The detailed development log (measurements, decisions) is in `docs/changelog.md`
 - The climate action ("Heating", "Idle"...) and the fan modes use the language of Home Assistant.
 
 ### Changed
+- SlimDash Satellite: the zoom now makes the cards smaller or bigger, cameras included, instead of stretching the columns. At 100 % two columns fill a 1024 px screen, at 50 % the page takes half of the width, at 200 % there is one column. (Test of a rule, it may change.)
+- **Breaking change, cameras**: a camera is now only a Home Assistant camera entity (`camera.xxx`), shown as one image per second on all types. SlimDash no longer talks to Frigate: the `frigate_url` option is removed, and there are no faster images or live video any more. Streams (RTSP, WebRTC) and cameras that are not entities are not supported. See "Cameras" in the documentation.
 - Options: an empty `views` means `0` (first view), an empty `device` means `auto`.
 
 ## 0.8.71
